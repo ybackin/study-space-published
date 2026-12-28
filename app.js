@@ -1,3 +1,4 @@
+import {practiceSummary,practiceView} from './practice.js';
 import { StudyAPI } from './api.js';
 import { renderContent } from './content-renderer.js';
 import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js';
@@ -38,6 +39,7 @@ function header(profile) {
   const brand=element('a','自习室','brand');brand.href='#home';top.append(brand);
   const nav=document.createElement('nav');nav.setAttribute('aria-label','主导航');
   const home=element('a','学习主页');home.href='#home';nav.append(home);
+  const practice=element('a','练习室');practice.href='#practice';nav.append(practice);
   const privateSpace=element('a','私人空间');privateSpace.href='#private';nav.append(privateSpace);
   const plaza=element('a','广场');plaza.href='#plaza';nav.append(plaza);
   {
@@ -46,6 +48,8 @@ function header(profile) {
   if(profile.role==='owner') {
     const accounts=element('a','账号管理');accounts.href='#accounts';nav.append(accounts);
   }
+  const active=location.hash.split('?')[0]||'#home';
+  for(const a of nav.children) if(a.hash===active)a.setAttribute('aria-current','page');
   top.append(nav);
   const menu=element('div','','account-menu');menu.append(element('span',profile.username));
   const logout=element('button','退出登录');logout.id='logout-button';logout.type='button';
@@ -59,13 +63,17 @@ async function homeView(profile,run) {
   view.replaceChildren(document.getElementById('home-template').content.cloneNode(true));
   view.querySelector('.topbar').replaceWith(header(profile));
   renderContent({...content,notes:content.notes.map(note=>{const meta=noteMetadata(note.date,note.status);return {...note,meta,date:[meta.date,...meta.tags].filter(Boolean).join(' · '),noteStatus:meta.status};})});
-  const welcome=element('section','','welcome-panel');
-  const copy=element('div','','welcome-copy');copy.append(element('p','WELCOME BACK','eyebrow'),element('h2',`你好，${profile.username}`),element('p',notes.length?'继续整理最近编辑的笔记。':'你的学习空间已经准备好了，先写第一篇笔记。','welcome-text'));
-  const stats=element('div','','welcome-stats');
-  for(const [number,label] of [[notes.length,'全部笔记'],[notes.filter(note=>note.status==='draft').length,'编辑中'],[notes.filter(note=>note.status==='published').length,'已完成']]) {const card=element('div','','stat-card');card.append(element('strong',String(number)),element('span',label));stats.append(card);}
-  welcome.append(copy,stats);
-  const actions=element('div','','home-actions');const create=element('a','+ 新建笔记','primary-link');create.href='#editor';const manage=element('a','管理笔记','secondary-link');manage.href='#content';actions.append(create,manage);welcome.append(actions);
-  view.querySelector('.page-heading').after(welcome);
+  const welcome=view.querySelector('.page-heading');
+  const main=view.querySelector('#main');
+  main.classList.add('dr-home');
+  const drafts=notes.filter(note=>noteMetadata(note.date,note.status).status==='draft').length;
+  welcome.querySelector('.eyebrow').textContent=profile.username+'  /  '+notes.length+' 篇笔记 · '+drafts+' 篇编辑中 · '+(notes.length-drafts)+' 篇已完成';
+  const actions=element('div','','home-actions');
+  const create=element('a','+ 新建笔记','primary-link');create.href='#editor';
+  const manage=element('a','管理笔记','secondary-link');manage.href='#content';
+  actions.append(manage,create);
+  welcome.querySelector('.heading-label').replaceWith(actions);
+  main.querySelector('.workspace').append(practiceSummary(profile.id));
   const tagCounts=new Map();for(const note of notes)for(const tag of noteMetadata(note.date).tags)tagCounts.set(tag,(tagCounts.get(tag)||0)+1);
   if(tagCounts.size){const tags=element('div','','home-tag-strip');tags.append(element('span','常用标签'));for(const [tag,count] of [...tagCounts].sort((a,b)=>b[1]-a[1]).slice(0,8)){const link=element('a',`${tag} · ${count}`,'tag-chip');link.href='#content?tag='+encodeURIComponent(tag);tags.append(link);}welcome.after(tags);}
   try {const prefix=`study-draft:${profile.id}:`;let backup=null;for(let index=0;index<localStorage.length;index++){const key=localStorage.key(index);if(key?.startsWith(prefix)){const candidate=JSON.parse(localStorage.getItem(key)||'null');if(candidate?.values?.summary||candidate?.values?.title){backup=candidate;break;}}}if(backup){const banner=element('a','检测到尚未同步的本地内容，点击恢复。','draft-recovery');banner.href=backup.noteId?'#editor?edit='+encodeURIComponent(backup.noteId):'#editor?restore=1';welcome.after(banner);}}catch{}
@@ -214,6 +222,12 @@ async function show() {
   try {
     currentProfile=await api.profile();
     if(run!==revision)return;
+    if(path==='practice') {
+      document.body.className='';view.className='';
+      view.replaceChildren(header(currentProfile),practiceView(currentProfile.id,query));
+      window.scrollTo(0,0);
+      return;
+    }
     if(path==='accounts') await accountsView(currentProfile,run);else if(path==='content') await contentManagerView(currentProfile,run,query.get('tag')||'');else if(path==='editor') await editorView(currentProfile,run,query.get('edit')||'',query.get('restore')==='1');else if(path==='private'&&(query.has('edit')||query.has('restore'))) {location.hash='editor?'+query.toString();return;}else if(path==='private') await privateSpaceView(currentProfile,run);else if(path==='plaza') await plazaView(currentProfile,run);else if(path.startsWith('note/')) await noteView(currentProfile,run,path.slice(5));else await homeView(currentProfile,run);
   } catch(error) {
     if(run!==revision)return;

@@ -1,0 +1,70 @@
+.topbar nav a[aria-current=page]{color:var(--blue-hover)}
+.dr-home .workspace,.dr-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);align-items:start;gap:1.25rem}
+.dr-home .page-heading{align-items:center;margin-bottom:1.4rem}
+.dr-home .note-item{overflow-wrap:anywhere}
+.dr-home .note-item p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dr-home .note-meta{display:block;margin-top:.55rem;font-size:.78rem;color:var(--muted)}
+.dr-home .home-actions{justify-content:flex-end}
+.dr-summary,.dr-map,.dr-paper,.dr-empty{padding:1.45rem}
+.dr-flex{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.dr-hint,.dr-flex span{color:var(--muted);font-size:.82rem}
+.dr-hint{margin-top:1rem}
+.dr-link,.dr-continue{font-size:.86rem;color:var(--blue-hover)}
+.dr-link:hover,.dr-continue:hover{color:var(--color-blue)}
+.dr-total{font-size:.87rem;margin:1.35rem 0 .65rem;color:var(--text-soft)}
+.dr-meter{display:grid;grid-template-columns:repeat(18,1fr);gap:4px}
+.dr-meter i{background:#353d4b;height:12px;border-radius:3px}
+.dr-meter .dr-ok{background:var(--color-green)}
+.dr-meter .dr-warn{background:var(--color-orange)}
+.dr-continue{display:block;padding:.7rem .9rem;border-radius:8px;background:#5b8cff12;margin-top:1rem}
+.dr-courses{margin:1rem 0}
+.dr-course{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.dr-course span{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dr-course:hover{color:var(--blue-hover)}
+.dr-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 1rem}
+.dr-filters a,.dr-grid button{border-radius:var(--radius-small);background:var(--surface-strong);color:var(--text-soft);padding:.47rem .85rem;font-size:.87rem}
+.dr-filters .selected,.dr-filters a:hover,.dr-grid button:hover{background:#5b8cff22;color:var(--color-blue)}
+.dr-chapters{margin:.2rem 0 1.3rem}
+.dr-chapters a{background:transparent;color:var(--muted)}
+.dr-main button{cursor:pointer}
+.dr-main button:disabled{cursor:default}
+.dr-main button:not(.secondary-link){border:0}
+.dr-star,.dr-main button.dr-link{background:none;padding:0}
+.dr-star{color:var(--text-soft);font-size:.87rem}
+.dr-star[aria-pressed=true],.dr-star:hover{color:var(--color-yellow)}
+.dr-paper{padding:clamp(1.3rem,3vw,2.3rem)}
+.dr-question{font-size:1.26rem;line-height:1.6;margin:1.4rem 0}
+.dr-formula{display:block;text-align:center;font-size:1.38rem;padding:.6rem 0;overflow-x:auto}
+.dr-options{display:grid;gap:.75rem;margin:1.6rem 0}
+.dr-main .dr-options button{display:flex;align-items:center;gap:1rem;min-width:0;min-height:3.8rem;text-align:left;border:1px solid var(--line);background:var(--surface-soft);border-radius:var(--radius);padding:.8rem 1rem}
+.dr-options button:enabled:hover{background:var(--surface-strong);border-color:var(--blue)}
+.dr-value{overflow:auto}
+.dr-letter{font-size:.79rem;color:var(--muted)}
+.dr-main .dr-options .correct,.dr-grid .correct{color:var(--color-green);background:#92d9a513}
+.dr-main .dr-options .incorrect,.dr-grid .incorrect{color:var(--color-red);background:var(--danger-bg)}
+.dr-explain{padding:1rem;background:var(--surface-soft);border-radius:var(--radius);margin-bottom:1rem;font-size:.93rem}
+.dr-explain p{margin:.5rem 0;color:var(--text-soft)}
+.dr-explain strong{color:var(--color-green)}
+.dr-explain .bad{color:var(--color-red)}
+.dr-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin:1rem 0}
+.dr-grid button{padding:.45rem 0}
+.dr-grid [aria-current]{outline:2px solid var(--blue)}
+.dr-main .secondary-link:disabled{opacity:.5}
+.dr-empty h2{margin-bottom:1rem}
+@media(max-width:980px){
+  .topbar{flex-wrap:wrap;gap:.85rem 1.25rem}
+  .topbar nav{order:3;width:100%;overflow:auto;white-space:nowrap;gap:1.2rem}
+  .topbar .account-menu{flex-basis:auto}
+  .dr-home .workspace,.dr-layout{grid-template-columns:minmax(0,1fr)}
+  .dr-home .notes-list{min-height:0}
+  .dr-home .notes-panel{max-height:440px;overflow:auto}
+  .dr-home .page-heading{flex-wrap:wrap;gap:.8rem}
+  .dr-home .page-heading .secondary-link{display:inline-flex}
+  .dr-filters a{padding:.42rem .7rem}
+}
+@media(max-width:520px){
+  .dr-paper,.dr-map,.dr-summary{padding:1rem}
+  .dr-main h1{font-size:1.8rem}
+  .dr-question{font-size:1.1rem}
+  .topbar .account-menu span{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+}
