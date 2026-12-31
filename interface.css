@@ -1,0 +1,174 @@
+/* Shared appearance for the original Pages app. Keep math internals untouched. */
+:root {
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --bg:#101115; --bg-raised:#16171d; --surface:#1d1e24; --surface-soft:#17181e;
+  --surface-strong:#2a2b33; --input:#17181d; --line:#ffffff19; --line-soft:#ffffff0f;
+  --text:#f5f5f7; --text-soft:#d7d8df; --muted:#a4a5b0; --muted-dim:#93949f;
+  --blue:#69afff; --blue-hover:#7cbaff; --blue-strong:#0968d8; --accent-on:#122f52;
+  --radius:22px; --radius-small:12px; --pill:40px;
+  --glass:#272932ed; --rim:inset 0 1px 0 #ffffff13,0 4px 14px #0002;
+  --bar-height:80px;
+}
+body {background:radial-gradient(ellipse 65% 410px at 20% -100px,#18253b 0%,transparent 100%),var(--bg);min-height:100vh}
+.ui-icon {display:block;flex:none;width:19px;height:19px;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.icon-brand {width:34px;height:34px;padding:5px;border-radius:10px;color:white;background:linear-gradient(155deg,#78d9ff,#2582fa 60%,#435ae2);box-shadow:inset 0 1px 2px #fffb,0 3px 10px #0060ff26}
+h1 {font-size:clamp(1.95rem,3.1vw,2.5rem);font-weight:700;letter-spacing:-.035em}
+h2 {font-size:1.14rem}
+.title-dot,.page-heading .eyebrow {display:none}
+.panel,.plaza-card,.stat-card {border:1px solid var(--line-soft);box-shadow:inset 0 1px #ffffff04;border-radius:var(--radius)}
+.primary-link,.secondary-link,.auth-submit,#logout-button,.dr-filters a,.tag-chip,.dr-continue,.count {border-radius:var(--pill)}
+.primary-link,.secondary-link,.auth-submit {min-height:42px;gap:8px;padding-inline:1.1rem;font-size:.92rem;cursor:pointer}
+.primary-link,.auth-submit {background:var(--blue-strong);box-shadow:inset 0 1px 0 #fff3}
+.primary-link:hover,.auth-submit:hover {background:#096ddf}
+.primary-link:active,.secondary-link:active,.auth-submit:active,.dr-course:active {opacity:.77}
+.secondary-link,#logout-button {background:#ffffff0e;border-color:var(--line)}
+.secondary-link:hover,#logout-button:hover {background:#ffffff18}
+.ui-caption,.page-intro {font-size:.9rem;color:var(--muted)}
+.page-heading {align-items:center}
+footer {margin-top:2rem}
+main:not(.editor-main) {padding-top:clamp(1.6rem,4vh,3rem)}
+/* The glass layer is reserved for controls above content. */
+.topbar {height:var(--bar-height);min-height:0;background:none;border:none;display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;padding:0 max(3vw,calc((100vw - 1180px)/2));align-items:center}
+.topbar .brand::before {display:none}
+.topbar .brand {font-size:1.18rem;gap:10px;justify-self:start}
+.topbar nav,.math-tool-panel,.note-editor-form .settings-body {background:var(--glass);box-shadow:var(--rim);border:1px solid var(--line)}
+.topbar nav {gap:1px;place-self:center;width:auto;max-width:100%;margin:0;order:0;border-radius:var(--pill);padding:4px;overflow:visible}
+.topbar nav a {display:flex;align-items:center;justify-content:center;gap:7px;border-radius:var(--pill);height:40px;padding:0 15px;font-size:.89rem;white-space:nowrap;color:var(--text-soft);font-weight:500}
+.topbar nav a:hover {background:#ffffff0a;color:var(--text)}
+.topbar nav a[aria-current=page] {color:#8cc6ff;background:#4195ff29;font-weight:650}
+.topbar .account-menu {gap:9px;min-width:0;justify-self:end}
+.topbar .account-menu span {text-overflow:ellipsis;white-space:nowrap;overflow:hidden;max-width:104px}
+.ui-avatar {display:grid;place-items:center;flex:none;background:#373847;color:#deddf2;border-radius:50%;width:31px;height:31px;font-size:.92rem}
+#logout-button {white-space:nowrap;padding-inline:13px;min-height:35px}
+@supports (backdrop-filter:blur(20px)){
+  .topbar nav,.math-tool-panel,.note-editor-form .settings-body {--glass:rgba(43,45,54,.76);backdrop-filter:blur(24px) saturate(145%)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .topbar nav,.math-tool-panel,.note-editor-form .settings-body {--glass:#272932;backdrop-filter:none}
+  :root {--muted:#c2c3cd;--muted-dim:#bdbdc4;--line:#ffffff40}
+}
+/* Sign-in */
+.auth-body {background:radial-gradient(ellipse 44% 60% at 37% 5%,#203450 0%,transparent 95%),radial-gradient(ellipse 48% 62% at 69% 42%,#231f3c 0%,transparent 94%),#0e1015}
+.auth-layout {min-height:100svh;padding:2rem 0;display:flex;flex-direction:column;justify-content:center;width:min(100% - 2rem,436px)}
+.auth-brand {display:grid;place-items:center;align-self:center;margin:0 auto -6.5rem;position:relative;z-index:1;line-height:1}
+.auth-brand .icon-brand {width:68px;height:68px;border-radius:19px;padding:11px;stroke-width:1.55;box-shadow:inset 0 1px 3px #fffa,0 10px 36px #236eff38}
+.auth-card {padding:7.9rem 2.25rem 1.75rem;border-radius:30px;background:#1b1d25;box-shadow:inset 0 1px #ffffff0a,0 20px 70px #0002}
+.auth-card h1,.auth-card .auth-intro {text-align:center}
+.auth-card h1 {letter-spacing:-.025em;font-size:1.82rem}
+.auth-card .auth-intro {margin:.6rem 0 1.6rem;font-size:.92rem}
+.auth-card input {height:48px;padding:0 15px;background:#11131a;border:1px solid #ffffff14;font-size:1rem}
+.auth-card label {font-weight:500;font-size:.88rem}
+.auth-card .auth-submit {min-height:47px;font-size:1rem}
+.auth-card .auth-message:empty {min-height:0;margin:1.5rem 0 0}
+.auth-help {font-size:.9rem}
+.auth-help[href="#setup"] {color:var(--muted);font-size:.8rem;margin-top:.75rem}
+.auth-footer {margin-top:1.25rem}
+/* Notes and practice share one reading surface. */
+.dr-home .page-heading {margin-bottom:1.6rem}
+.dr-home .eyebrow {display:block;color:var(--blue-hover);letter-spacing:.02em;font-size:.9rem;font-weight:550;margin-bottom:.42rem}
+.dr-home .ui-caption {margin-top:.6rem}
+.dr-home .workspace,.dr-layout {grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:1.45rem}
+.dr-home .section-heading {padding:1.4rem 1.6rem 1.05rem;border-bottom:0}
+.dr-home .section-heading .ui-icon {color:var(--blue);width:21px;height:21px}
+.dr-home .notes-list {min-height:0}
+.dr-home .note-item {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.26rem 1rem;align-items:center;padding:1.3rem 1.6rem;border:none;position:relative}
+.dr-home .note-item + .note-item::before {content:"";position:absolute;inset:0 1.6rem auto 4.95rem;height:1px;background:var(--line)}
+.dr-home .note-item:hover {background:#ffffff07;box-shadow:none}
+.dr-home .note-item :is(h3,p,.note-meta){grid-column:2;margin:0}
+.dr-home .note-item h3 {font-size:1.05rem}
+.dr-home .note-item .note-meta {font-size:.79rem;color:var(--muted-dim);margin-top:.18rem}
+.note-item > .ui-icon:first-child {grid-column:1;grid-row:1/4;align-self:start;width:39px;height:39px;padding:9px;border-radius:12px;background:#429eff1c;color:#77b4ff}
+.note-item > .ui-icon.icon-write {background:#ffae421c;color:#ffc56a}
+.note-item .icon-next {grid-column:3;grid-row:1/4;width:16px;color:var(--muted-dim)}
+.home-tag-strip {gap:.65rem;margin-bottom:1.35rem}
+.tag-chip {padding:.27rem .82rem;border-color:transparent;background:#ffffff0d}
+.tag-chip:hover {background:#ffffff18}
+.dr-summary,.dr-map {padding:1.5rem}
+.ui-progress {display:flex;align-items:center;gap:1rem;margin:1.35rem 0}
+.ui-ring {display:grid;place-items:center;border-radius:50%;width:74px;height:74px;flex:none;font-weight:650;font-size:1rem;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--surface) 78%,transparent 80%),conic-gradient(#55d7bb var(--arc),#ffffff15 0)}
+.dr-total {font-size:1rem;font-weight:600;margin:0 0 .12rem;color:var(--text)}
+.ui-progress .ui-caption {font-size:.81rem}
+.dr-course {justify-content:flex-start;gap:11px;min-height:52px}
+.dr-course span {margin-left:auto}
+.ui-subject {display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:1rem;font-weight:600;color:#7ab8ff;background:#398cff21}
+.dr-course:nth-child(2) .ui-subject {font-size:.74rem;background:#aa8aff1f;color:#c6aaff}
+.dr-course:nth-child(3) .ui-subject {font-size:.84rem;background:#ff986b1e;color:#ffaf8a}
+.dr-course:nth-child(4) .ui-subject {font-size:.83rem;background:#53d5bc1a;color:#78dbca}
+.dr-summary .dr-filters {margin:.95rem 0 0}
+.dr-summary .dr-filters a {flex:1;text-align:center}
+.dr-hint {font-size:.79rem;margin-bottom:0}
+.dr-main .dr-filters {gap:.45rem}
+.dr-main .dr-filters a {padding:.55rem 1.05rem}
+.dr-main .dr-chapters a {padding:.4rem .9rem}
+.dr-filters .selected {background:#429cff29;color:#98cbff}
+.dr-main .dr-options button {border-radius:14px;min-height:56px}
+.dr-main .dr-options .dr-letter {display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#ffffff0c;color:var(--text-soft)}
+.dr-grid [aria-current] {outline-color:var(--blue)}
+/* Preserve the original CodeMirror and MathJax typography and split. */
+.math-toolbar button {border:1px solid transparent;background:var(--surface-strong);border-radius:11px}
+.math-toolbar button[aria-expanded=true] {background:var(--accent-on);border-color:#539bf150;color:#a9d3ff}
+.math-source-host,.math-preview-host {border:1px solid var(--line);border-radius:14px;background:var(--input)}
+.math-preview-host {background:#23252e}
+.math-pane-heading {color:var(--text-soft)}
+.content-main .panel .stat-card {border-radius:15px}
+@media(min-width:900px) and (min-height:600px){
+  .editor-main {height:calc(100dvh - var(--bar-height));padding-top:.15rem}
+  .editor-main .page-heading h1 {font-size:1.24rem}
+  .editor-main .page-heading .secondary-link {min-height:35px;font-size:.8rem}
+  .editor-panel {border-radius:18px}
+  .note-editor-form .settings-body {border-radius:17px}
+}
+@media(max-width:1120px){
+  .topbar nav a {padding:0 10px;gap:5px}
+  .topbar .account-menu span {display:none}
+  .topbar {gap:.5rem}
+}
+@media(max-width:980px){
+  .dr-home .workspace,.dr-layout {grid-template-columns:minmax(0,1fr)}
+  .topbar nav a {font-size:.84rem;padding-inline:9px}
+  .topbar nav .ui-icon {display:none}
+}
+@media(max-width:840px){
+  :root {--bar-height:66px;--dock:calc(88px + env(safe-area-inset-bottom,0px))}
+  body:not(.auth-body){padding-bottom:var(--dock)}
+  .topbar {display:flex;justify-content:space-between;padding:0 1rem}
+  .topbar .account-menu span {display:block}
+  .topbar nav {position:fixed;z-index:30;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:auto;width:min(calc(100% - 20px),570px);padding:5px;border-radius:30px}
+  .topbar nav a {flex:1;min-width:0;height:54px;gap:3px;padding:0;flex-direction:column;font-size:clamp(10px,2.85vw,12px);border-radius:25px}
+  .topbar nav .ui-icon {display:block;width:21px;height:21px}
+  html {scroll-padding-bottom:100px}
+  main:not(.editor-main){padding-top:1rem}
+  .dr-home .notes-panel {max-height:none;overflow:hidden}
+  .dr-home .workspace {gap:1rem}
+  .dr-home .page-heading {margin-bottom:1rem}
+  .dr-home .section-heading,.dr-home .note-item,.dr-summary,.dr-map {padding:1rem 1.1rem}
+  .dr-home .note-item {gap:.2rem .68rem}
+  .dr-home .note-item + .note-item::before {left:4.2rem}
+  .dr-home .note-item .note-meta {line-height:1.6}
+  .dr-home .note-item h3 {font-size:.98rem}
+  .dr-home .home-actions {justify-content:flex-start}
+  .dr-main .dr-filters a {padding:.45rem .8rem}
+  .dr-main .dr-options button {padding:.7rem}
+  .editor-main {padding-top:.5rem}
+  .editor-page .note-editor-form #note-workbench-root {height:clamp(470px,70svh,650px)}
+  .editor-page .content-form {padding:1rem}
+  .editor-page .editor-footer {align-items:stretch;flex-direction:column}
+  .topbar nav a:focus-visible {outline-offset:-2px}
+  .auth-card {padding-inline:1.45rem}
+  .auth-layout {padding-block:1.2rem}
+  .auth-card h1 {font-size:1.6rem}
+  .auth-submit,.primary-link,.secondary-link {min-height:44px}
+}
+@media(max-width:370px){
+  .topbar .account-menu span,.ui-avatar {display:none}
+  .topbar nav a {font-size:10px}
+  .dr-home .note-item {grid-template-columns:minmax(0,1fr) auto}
+  .dr-home .note-item :is(h3,p,.note-meta){grid-column:1}
+  .note-item > .ui-icon:first-child {display:none}
+  .note-item .icon-next {grid-column:2}
+}
+@media(max-width:840px){
+  .editor-page .topbar nav {position:static;width:100%;order:3}
+  .editor-page .topbar {flex-wrap:wrap;height:auto;padding-top:.65rem}
+  .editor-page {--dock:0px}
+}

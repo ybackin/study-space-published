@@ -46,17 +46,24 @@ export function practiceSummary(id) {
   const done=questions.filter(q=>answered(state,q)).length;
   const top=el('div','dr-flex');
   top.append(el('h2','','分章练习'),anchor('全部题目 →','#practice','dr-link'));
-  const progress=el('div','dr-meter');
-  for(const q of questions) {
-    progress.append(el('i',answered(state,q)?missed(state,q)?'dr-warn':'dr-ok':''));
-  }
-  progress.setAttribute('aria-hidden','true');
-  side.append(top,el('p','dr-total',done+' / '+questions.length+'  已练习'),progress);
+  const progress=el('div','ui-progress');
+  const ring=el('div','ui-ring',Math.round(done/questions.length*100)+'%');
+  ring.style.setProperty('--arc',360*done/questions.length+'deg');
+  ring.setAttribute('aria-hidden','true');
+  const detail=el('div');
+  const wrong=questions.filter(q=>missed(state,q)).length;
+  detail.append(el('p','dr-total',done+' / '+questions.length+' 题已练习'),
+    el('span','ui-caption',done?'正确 '+(done-wrong)+' 题 · 待复习 '+wrong+' 题':'选择一门学科开始'));
+  progress.append(ring,detail);
+  side.append(top,progress);
   if(recent) side.append(anchor('继续上次 · '+recent.chapter,link(recent.subject)+'&q='+recent.id,'dr-continue'));
   const courses=el('div','dr-courses');
   for(const s of subjects) {
     const items=questions.filter(q=>q.subject===s);
     const row=anchor(s,link(s),'dr-course');
+    const mark=el('b','ui-subject',['∑','</>','政','Aa'][subjects.indexOf(s)]);
+    mark.setAttribute('aria-hidden','true');
+    row.prepend(mark);
     row.append(el('span','',items.filter(q=>answered(state,q)).length+' / '+items.length));
     courses.append(row);
   }
