@@ -1,11 +1,12 @@
 import {questions} from './practice-bank.js';
 
-const subjects = [...new Set(questions.map(q => q.subject))];
+const chapters = [...new Set(questions.map(q => q.chapter))];
+const chapterIcons = {'微积分':'∫','线性代数':'A','微分方程':'y′'};
 const byId = new Map(questions.map(q => [q.id,q]));
 const answered = (state,q) => Number.isInteger(state.answers[q.id]);
 const missed = (state,q) => answered(state,q) && state.answers[q.id] !== 0;
 const starred = (state,q) => state.stars.includes(q.id);
-const link = (subject,chapter='') => '#practice?' + new URLSearchParams({subject,chapter});
+const link = chapter => chapter ? '#practice?' + new URLSearchParams({chapter}) : '#practice';
 
 function el(tag,cls='',text='') {
   const node=document.createElement(tag);
@@ -45,7 +46,7 @@ export function practiceSummary(id) {
   const recent=byId.get(state.recent);
   const done=questions.filter(q=>answered(state,q)).length;
   const top=el('div','dr-flex');
-  top.append(el('h2','','分章练习'),anchor('全部题目 →','#practice','dr-link'));
+  top.append(el('h2','','数学练习'),anchor('全部题目 →','#practice','dr-link'));
   const progress=el('div','ui-progress');
   const ring=el('div','ui-ring',Math.round(done/questions.length*100)+'%');
   ring.style.setProperty('--arc',360*done/questions.length+'deg');
@@ -53,22 +54,22 @@ export function practiceSummary(id) {
   const detail=el('div');
   const wrong=questions.filter(q=>missed(state,q)).length;
   detail.append(el('p','dr-total',done+' / '+questions.length+' 题已练习'),
-    el('span','ui-caption',done?'正确 '+(done-wrong)+' 题 · 待复习 '+wrong+' 题':'选择一门学科开始'));
+    el('span','ui-caption',done?'正确 '+(done-wrong)+' 题 · 待复习 '+wrong+' 题':'选择章节开始练习'));
   progress.append(ring,detail);
   side.append(top,progress);
-  if(recent) side.append(anchor('继续上次 · '+recent.chapter,link(recent.subject)+'&q='+recent.id,'dr-continue'));
+  if(recent) side.append(anchor('继续上次 · '+recent.chapter,link(recent.chapter)+'&q='+recent.id,'dr-continue'));
   const courses=el('div','dr-courses');
-  for(const s of subjects) {
-    const items=questions.filter(q=>q.subject===s);
-    const row=anchor(s,link(s),'dr-course');
-    const mark=el('b','ui-subject',['∑','</>','政','Aa'][subjects.indexOf(s)]);
+  for(const chapter of chapters) {
+    const items=questions.filter(q=>q.chapter===chapter);
+    const row=anchor(chapter,link(chapter),'dr-course');
+    const mark=el('b','ui-subject',chapterIcons[chapter] || '∑');
     mark.setAttribute('aria-hidden','true');
     row.prepend(mark);
     row.append(el('span','',items.filter(q=>answered(state,q)).length+' / '+items.length));
     courses.append(row);
   }
   const tools=el('div','dr-filters');
-  tools.append(anchor('错题 '+questions.filter(q=>missed(state,q)).length,'#practice?set=wrong'),anchor('收藏 '+state.stars.length,'#practice?set=stars'));
+  tools.append(anchor('错题 '+wrong,'#practice?set=wrong'),anchor('收藏 '+questions.filter(q=>starred(state,q)).length,'#practice?set=stars'));
   side.append(courses,tools,notice);
   return side;
 }
@@ -85,28 +86,23 @@ function shuffled() {
 export function practiceView(id,query) {
   const {state,save,notice}=session(id);
   const main=el('main','dr-main');
-  const set=query.get('set'), subject=query.get('subject');
+  const set=query.get('set');
   const special=set==='wrong'||set==='stars';
-  const s=subjects.includes(subject)&&!special?subject:'';
-  const pool=questions.filter(q=>!s||q.subject===s);
-  const chapters=[...new Set(pool.map(q=>q.chapter))];
-  const chapter=s&&chapters.includes(query.get('chapter'))?query.get('chapter'):'';
-  const list=pool.filter(q=>set==='wrong'?missed(state,q):set==='stars'?starred(state,q):!chapter||q.chapter===chapter);
-  const scope=[s,chapter,special?set:''].join('/');
+  const chapter=!special&&chapters.includes(query.get('chapter'))?query.get('chapter'):'';
+  const list=questions.filter(q=>set==='wrong'?missed(state,q):set==='stars'?starred(state,q):!chapter||q.chapter===chapter);
+  // Preserve the original per-chapter and review resume keys.
+  const scope=[chapter?'数学':'',chapter,special?set:''].join('/');
   const pending=new Set(set==='wrong'?list.map(q=>q.id):[]);
   const choice=q=>pending.has(q.id)?undefined:state.answers[q.id];
-  let index=Math.max(0,list.findIndex(q=>q.id===(query.get('q')||state.last[scope])));
+  const last=state.last[scope];
+  const resume=byId.has(last)?last:!chapter&&!special?state.last['数学//']:undefined;
+  let index=Math.max(0,list.findIndex(q=>q.id===(query.get('q')||resume)));
   const title=el('div','dr-flex');
-  title.append(el('h1','','练习室'),anchor('← 学习主页','#home','dr-link'));
+  title.append(el('h1','','数学练习'),anchor('← 学习主页','#home','dr-link'));
   const tabs=el('div','dr-filters');
-  for(const name of ['',...subjects]) tabs.append(anchor(name||'全部题目',name?link(name):'#practice',!special&&name===s?'selected':''));
+  for(const name of ['',...chapters]) tabs.append(anchor(name||'全部题目',link(name),!special&&name===chapter?'selected':''));
   tabs.append(anchor('错题回练','#practice?set=wrong',set==='wrong'?'selected':''),anchor('收藏夹','#practice?set=stars',set==='stars'?'selected':''));
   main.append(title,tabs);
-  if(s) {
-    const sub=el('div','dr-filters dr-chapters');
-    for(const name of ['',...chapters]) sub.append(anchor(name||'全部章节',link(s,name),chapter===name?'selected':''));
-    main.append(sub);
-  }
   const body=el('div','dr-layout');
   main.append(body,notice);
   function go(i) {

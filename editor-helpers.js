@@ -12,7 +12,7 @@ export function noteMetadata(value,statusValue='published') {
 export function encodeMetadata(date,tags,desiredVisibility='private') {return tags.length||desiredVisibility==='public'?JSON.stringify({date,tags,desiredVisibility}):date;}
 
 export function setupTagPicker(root,available) {
-  const known=new Set(['数学','英语',...available]),selected=new Set();
+  const known=new Set(['数学',...available]),selected=new Set();
   root.innerHTML='<label for="tag-search">标签</label><div class="tag-chips" id="selected-tags" aria-label="已选标签"></div><div class="tag-search-row"><input id="tag-search" type="search" maxlength="40" autocomplete="off" placeholder="搜索或创建标签" aria-controls="tag-options"><button type="button" class="secondary-link" id="tag-toggle" aria-expanded="false" aria-controls="tag-options">选择标签</button></div><div id="tag-options" class="tag-options" hidden></div><p class="field-hint" id="tag-message" role="status">可多选；输入新标签后按 Enter 创建。</p>';
   const search=root.querySelector('input'),chips=root.querySelector('.tag-chips'),options=root.querySelector('.tag-options'),toggle=root.querySelector('#tag-toggle'),message=root.querySelector('#tag-message');
   const popover=createPopover({panel:options,triggers:()=>[root],onOpen:()=>{options.hidden=false;toggle.setAttribute('aria-expanded','true');},onClose:()=>{options.hidden=true;toggle.setAttribute('aria-expanded','false');}});
