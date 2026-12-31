@@ -28,7 +28,6 @@ const symbols = {
   system:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v18M15 5v14m3-12v10',
   light:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
   dark:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
-  brand:'M3 5Q8 4 12 8Q16 4 21 5V18Q16 17 12 21Q8 17 3 18ZM12 8V21M6 2Q9 2 12 5Q15 2 18 2',
   home:'M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   practice:'M21 12a9 9 0 1 1-9-9M8 11l4 4 9-11',
   private:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
@@ -93,16 +92,29 @@ function appearanceControl() {
   updateAppearanceControl(host);
   return host;
 }
+// Fine contour lines behind the sign-in form, with an unobstructed center.
+function horizon() {
+  const ns='http://www.w3.org/2000/svg';
+  const art=document.createElementNS(ns,'svg');
+  art.setAttribute('class','horizon');
+  art.setAttribute('viewBox','0 0 1440 900');
+  art.setAttribute('preserveAspectRatio','none');
+  art.setAttribute('aria-hidden','true');
+  for(let i=0;i<26;i++) {
+    const curve=document.createElementNS(ns,'path');
+    curve.setAttribute('d',`M-20 ${305+i*13} C225 ${335+i*3} 290 ${665-i*4} 580 ${620+i*6} M860 ${530+i*5} C1150 ${460+i*9} 1210 ${150+i*2} 1460 ${165+i*14}`);
+    art.append(curve);
+  }
+  return art;
+}
 function authView(mode) {
   const setup=mode==='setup',signup=mode==='signup';
   document.body.className='auth-body';
   view.className='auth-layout';
-  view.innerHTML=`<a class="auth-brand" href="#login">自习室<span>.</span></a><section class="auth-card"><p class="eyebrow">MY STUDY SPACE</p><h1>${setup?'创建管理员账号':signup?'创建你的账号':'欢迎回到自习室'}</h1><p class="auth-intro">${setup?'使用管理员创建码设置管理员账号。':signup?'注册后即可拥有独立的私人空间和笔记。':'登录后查看和编辑学习笔记。'}</p><form id="login-form">${setup?'<label for="setup-key">账号创建码</label><input id="setup-key" name="setupKey" type="password" required autocomplete="off" maxlength="100">':''}<label for="username">用户名</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username"><label for="password">密码</label><input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="${setup||signup?'new-password':'current-password'}">${setup||signup?'<p class="field-hint">至少 8 个字符，不要求字母、数字或大小写组合。</p><label for="confirm-password">再次输入密码</label><input id="confirm-password" name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">':''}<p id="form-message" class="auth-message" role="status" aria-live="polite"></p><button type="submit" class="auth-submit">${setup||signup?'创建账号并进入':'登录'}</button></form><a class="auth-help" href="${setup||signup?'#login':'#signup'}">${setup||signup?'已有账号？返回登录':'首次使用？创建新账号'}</a>${!signup&&!setup?'<a class="auth-help" href="#setup">管理员创建入口</a>':''}</section><p class="auth-footer">自习室 / 我的学习空间</p>`;
+  view.innerHTML=`<section class="auth-card"><h1>${setup?'创建管理员账号':signup?'创建你的账号':'往则成'}</h1><p class="auth-intro">${setup?'使用管理员创建码设置管理员账号。':signup?'加入往则成，开始记录与练习。':'登录以继续学习'}</p><form id="login-form">${setup?'<label for="setup-key">账号创建码</label><input id="setup-key" name="setupKey" type="password" required autocomplete="off" maxlength="100">':''}<label for="username">用户名</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username"><label for="password">密码</label><input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="${setup||signup?'new-password':'current-password'}">${setup||signup?'<p class="field-hint">至少 8 个字符，不要求字母、数字或大小写组合。</p><label for="confirm-password">再次输入密码</label><input id="confirm-password" name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">':''}<p id="form-message" class="auth-message" role="status" aria-live="polite"></p><button type="submit" class="auth-submit">${setup||signup?'创建账号并进入':'登录'}</button></form><a class="auth-help" href="${setup||signup?'#login':'#signup'}">${setup||signup?'已有账号？返回登录':'首次使用？创建新账号'}</a>${!signup&&!setup?'<a class="auth-help" href="#setup">管理员创建入口</a>':''}</section>`;
   view.prepend(appearanceControl());
-  view.querySelector('.auth-brand').replaceChildren(symbol('brand'));
-  view.querySelector('.auth-brand').setAttribute('aria-label','自习室');
-  view.querySelector('.auth-card .eyebrow').remove();
-  if(!setup&&!signup)view.querySelector('.auth-intro').textContent='登录以继续学习、练习和整理笔记。';
+  view.prepend(horizon());
+  view.classList.toggle('sign-in',!setup&&!signup);
   view.querySelector('#username').placeholder='输入用户名';
   view.querySelector('#password').placeholder='输入密码';
   document.getElementById('login-form').addEventListener('submit',async event=>{
@@ -121,7 +133,6 @@ function authView(mode) {
 }
 function header(profile) {
   const top=document.createElement('header');top.className='topbar';
-  const brand=element('a','自习室','brand');brand.href='#home';top.append(brand);
   const nav=document.createElement('nav');nav.setAttribute('aria-label','主导航');
   const home=element('a','学习主页');home.href='#home';nav.append(home);
   const practice=element('a','练习室');practice.href='#practice';nav.append(practice);
@@ -134,7 +145,6 @@ function header(profile) {
     const accounts=element('a','账号管理');accounts.href='#accounts';nav.append(accounts);
   }
   const active=location.hash.split('?')[0]||'#home';
-  brand.prepend(symbol('brand'));
   const current=active==='#editor'?'#content':active.startsWith('#note/')?'#plaza':
     ['#login','#signup','#setup'].includes(active)?'#home':active;
   for(const a of nav.children) {
@@ -149,12 +159,6 @@ function header(profile) {
   avatar.setAttribute('aria-hidden','true');
   menu.prepend(avatar);
   menu.append(appearanceControl(),logout);top.append(menu);
-  nav.addEventListener('pointermove',event=>{
-    if(event.pointerType!=='mouse')return;
-    const bounds=nav.getBoundingClientRect();
-    nav.style.setProperty('--shine',Math.round(event.clientX-bounds.left)+'px');
-  });
-  nav.addEventListener('pointerleave',()=>nav.style.removeProperty('--shine'));
   return top;
 }
 async function homeView(profile,run) {
@@ -170,16 +174,10 @@ async function homeView(profile,run) {
   const drafts=notes.filter(note=>noteMetadata(note.date,note.status).status==='draft').length;
   const intro=welcome.firstElementChild;
   intro.querySelector('.eyebrow').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
-  intro.querySelector('h1').textContent='我的学习空间';
   intro.append(element('p',notes.length+' 篇笔记　·　'+drafts+' 篇编辑中　·　'+(notes.length-drafts)+' 篇已完成','ui-caption'));
-  main.querySelector('.section-number').replaceWith(symbol('note'));
+  main.querySelector('.section-number').remove();
   main.querySelector('.panel-foot').remove();
-  const visibleNotes=notes.filter(note=>note.title?.trim());
-  main.querySelectorAll('.note-item').forEach((item,i)=>{
-    const draft=noteMetadata(visibleNotes[i].date,visibleNotes[i].status).status==='draft';
-    item.prepend(symbol(draft?'write':'note'));
-    item.append(symbol('next'));
-  });
+  main.querySelectorAll('.note-item').forEach(item=>item.append(symbol('next')));
   const actions=element('div','','home-actions');
   const create=element('a','新建笔记','primary-link');create.prepend(symbol('write'));create.href='#editor';
   const manage=element('a','管理笔记','secondary-link');manage.href='#content';
@@ -228,7 +226,7 @@ async function privateSpaceView(profile,run) {
   const notes=await api.myNotes();if(run!==revision)return;
   document.body.className='';view.className='';view.replaceChildren(header(profile));
   const main=element('main','','content-main');
-  main.innerHTML='<div class="page-heading"><div><p class="eyebrow">PERSONAL SPACE</p><h1>私人空间<span class="title-dot">.</span></h1><p class="page-intro">你的学习内容总览。新建与编辑在独立的笔记编辑页完成。</p></div><a class="secondary-link" href="#content">管理全部笔记</a></div>';
+  main.innerHTML='<div class="page-heading"><div><p class="eyebrow">PERSONAL SPACE</p><h1>私人空间<span class="title-dot">.</span></h1><p class="page-intro">查看笔记进度与最近编辑。</p></div><a class="secondary-link" href="#content">管理全部笔记</a></div>';
   const overview=element('section','','private-overview');
   for(const [number,label] of [[notes.length,'全部笔记'],[notes.filter(note=>note.status==='draft').length,'编辑中'],[notes.filter(note=>note.status==='published').length,'已完成'],[notes.filter(note=>note.visibility==='private').length,'私密']]){const card=element('div','','private-stat panel');card.append(element('strong',String(number)),element('span',label));overview.append(card);}
   main.append(overview);
@@ -331,6 +329,8 @@ async function accountsView(profile,run) {
 async function show() {
   if(activeDraftBackup){window.removeEventListener('pagehide',activeDraftBackup);activeDraftBackup=null;}
   const run=++revision,hash=location.hash.slice(1) || 'home',parts=hash.split('?'),path=parts[0],query=new URLSearchParams(parts[1]||'');
+  const pageNames={home:'学习主页',practice:'数学练习',content:'内容管理',editor:'编辑笔记',private:'私人空间',plaza:'广场',accounts:'账号管理',signup:'注册',setup:'创建管理员账号'};
+  document.title=Object.hasOwn(pageNames,path)?pageNames[path]+' · 往则成':'往则成';
   if(!api.session) {if(!['setup','signup','login'].includes(path)) {location.hash='login';return;}authView(path==='setup'?'setup':path==='signup'?'signup':'login');return;}
   try {
     currentProfile=await api.profile();

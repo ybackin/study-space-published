@@ -12,7 +12,7 @@
     root.dataset.theme = root.dataset.appearance === 'system'
       ? (media.matches ? 'dark' : 'light') : root.dataset.appearance;
     document.querySelector('meta[name="theme-color"]').content =
-      root.dataset.theme === 'dark' ? '#101218' : '#f6f8fc';
+      root.dataset.theme === 'dark' ? '#101113' : '#ffffff';
     document.dispatchEvent(new Event('appearancechange'));
     frame=requestAnimationFrame(()=>{
       frame=requestAnimationFrame(()=>root.classList.remove('switching-appearance'));
