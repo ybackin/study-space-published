@@ -1,14 +1,21 @@
 import {practiceSummary,practiceView} from './practice.js?v=479b9eb7d242';
-import {createPopover} from './popover.js';
-import { StudyAPI } from './api.js';
-import { renderContent } from './content-renderer.js';
-import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js?v=7ada91afde1d';
-import { readDocument, writeDocument } from './note-document.js';
-import {createMathPreview} from './latex-next-preview.js';
-import {mountLatexWorkbench} from './latex-next-workbench.js';
+import {createPopover} from './popover.js?v=e58eb6802b21';
+import { StudyAPI } from './api.js?v=f0f5bcf4a0b5';
+import { renderContent } from './content-renderer.js?v=edd2393898db';
+import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js?v=7a616093ee5b';
+import { readDocument, writeDocument } from './note-document.js?v=eab62a9a2efa';
+import {createMathPreview} from './latex-next-preview.js?v=28ed65d7835e';
+import {mountLatexWorkbench} from './latex-next-workbench.js?v=8eb31eb60427';
 
 const view=document.getElementById('site-view');
 let api, currentProfile, revision=0, activeDraftBackup=null;
+const pendingDrafts = new Set();
+function trackDraft(token, pending) {
+  if (pending) pendingDrafts.add(token);
+  else pendingDrafts.delete(token);
+  document.documentElement.toggleAttribute('data-draft-pending',pendingDrafts.size>0);
+  if (!pendingDrafts.size) window.dispatchEvent(new Event('study-draft-settled'));
+}
 const element=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text || '';if(className)node.className=className;return node;};
 const readPreviews=new WeakMap();
 const renderFormulaPreview=(target,value)=>{
@@ -272,12 +279,13 @@ async function editorView(profile,run,editId='',restore=false) {
   const syncPreviewScroll=()=>{const editable=Math.max(1,summary.scrollHeight-summary.clientHeight),rendered=Math.max(0,preview.scrollHeight-preview.clientHeight);preview.scrollTop=(summary.scrollTop/editable)*rendered;};
   workbench.editor.view.scrollDOM.addEventListener('scroll',syncPreviewScroll);
   summary.addEventListener('input',()=>requestAnimationFrame(syncPreviewScroll));
-  const persistDraft=()=>{const version=editVersion,values=collect('draft');if(!titleInput.value.trim()&&!summary.value.trim())return Promise.resolve();status.textContent='正在保存草稿…';saveChain=saveChain.then(async()=>{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('草稿没有写入数据库，请检查网络后重试。');if(!noteId){noteId=rows[0].id;history.replaceState(null,'',`#editor?edit=${encodeURIComponent(noteId)}`);localStorage.removeItem(localKey(null));}noteStatus='draft';savedVersion=version;if(editVersion>savedVersion){cacheLocal();status.textContent='有新修改，继续同步…';scheduleSave();}else{clearLocal();status.textContent='草稿已保存。';}}).catch(error=>{cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;});return saveChain;};
-  const scheduleSave=()=>{editVersion++;cacheLocal();clearTimeout(timer);timer=setTimeout(persistDraft,1200);};
+  const draftToken=Symbol();
+  const persistDraft=()=>{const version=editVersion,values=collect('draft');if(!titleInput.value.trim()&&!summary.value.trim()){trackDraft(draftToken,false);return Promise.resolve();}trackDraft(draftToken,true);status.textContent='正在保存草稿…';saveChain=saveChain.then(async()=>{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('草稿没有写入数据库，请检查网络后重试。');if(!noteId){noteId=rows[0].id;history.replaceState(null,'',`#editor?edit=${encodeURIComponent(noteId)}`);localStorage.removeItem(localKey(null));}noteStatus='draft';savedVersion=version;if(editVersion>savedVersion){cacheLocal();status.textContent='有新修改，继续同步…';scheduleSave();}else{clearLocal();trackDraft(draftToken,false);status.textContent='草稿已保存。';}}).catch(error=>{cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;});return saveChain;};
+  const scheduleSave=()=>{editVersion++;trackDraft(draftToken,true);cacheLocal();clearTimeout(timer);timer=setTimeout(persistDraft,1200);};
   for(const control of [titleInput,summary,dateInput,visibilityInput]){control.addEventListener('input',scheduleSave);control.addEventListener('change',scheduleSave);}
   tagRoot.addEventListener('change',scheduleSave);
   form.addEventListener('submit',async event=>{event.preventDefault();clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';return;}cacheLocal();await persistDraft();});
-  main.querySelector('#complete-note').addEventListener('click',async()=>{clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';titleInput.focus();return;}if(editVersion>savedVersion)await persistDraft();const values=collect('published');status.textContent='正在保存完成状态…';const button=main.querySelector('#complete-note');button.disabled=true;try{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('笔记没有保存成功。');clearLocal();status.textContent='已完成并保存。';location.hash='content';}catch(error){cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;button.disabled=false;}});
+  main.querySelector('#complete-note').addEventListener('click',async()=>{clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';titleInput.focus();return;}if(editVersion>savedVersion)await persistDraft();const values=collect('published');status.textContent='正在保存完成状态…';const button=main.querySelector('#complete-note');button.disabled=true;trackDraft(draftToken,true);try{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('笔记没有保存成功。');clearLocal();trackDraft(draftToken,false);status.textContent='已完成并保存。';location.hash='content';}catch(error){cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;button.disabled=false;}});
   activeDraftBackup=cacheLocal;window.addEventListener('pagehide',activeDraftBackup);
   if(!editId){const backup=findBackup(null);if(backup?.values){if(restore||confirm('发现未同步的本地草稿，是否恢复？')){applyValues(backup.values);scheduleSave();}else localStorage.removeItem(localKey(null));}}
 }

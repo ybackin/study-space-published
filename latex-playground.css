@@ -1,4 +1,4 @@
-@import url('latex-workbench.css');
+@import url('latex-workbench.css?v=36be7c95794e');
 :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#101319;color:#e3eaf4}
 *{box-sizing:border-box}
 body{margin:0}

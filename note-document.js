@@ -1,6 +1,6 @@
 // Versioned, allowlisted annotations. Legacy notes remain plain source strings.
-import {tokenizeLatex} from './latex-tokens.js';
-import {parseLatexSource} from './latex-next-model.js';
+import {tokenizeLatex} from './latex-tokens.js?v=afbe82081862';
+import {parseLatexSource} from './latex-next-model.js?v=8a1119dda4ca';
 export const TEXT_COLORS=['default','red','orange','yellow','green','cyan','blue','purple','pink','gray'];
 const validMarks=(marks,length)=>marks.filter(mark=>Number.isInteger(mark.from)&&Number.isInteger(mark.to)&&mark.from>=0&&mark.to<=length&&mark.from<mark.to&&TEXT_COLORS.includes(mark.color)&&mark.color!=='default');
 export function readDocument(body='') {

@@ -1,4 +1,4 @@
-import {createPopover} from './popover.js';
+import {createPopover} from './popover.js?v=e58eb6802b21';
 // Only a standalone backslash starts completion. Consecutive slashes are line breaks.
 export function commandToken(source, cursor=source.length) {
   const match=source.slice(0,cursor).match(/(\\+)([A-Za-z]*)$/);
