@@ -6,7 +6,8 @@ const COLOR_VALUES = Object.freeze({
   pink:'#f3a3d6', gray:'#a5afbf',
 });
 export const COLORS = Object.keys(COLOR_VALUES);
-export const colorValue = name => COLOR_VALUES[name] || '';
+export const colorValue = name => Object.hasOwn(COLOR_VALUES,name) && COLOR_VALUES[name]
+  ? 'var(--ink-'+name+', '+COLOR_VALUES[name]+')' : '';
 let nextId = 1;
 
 function create(tag, className) {

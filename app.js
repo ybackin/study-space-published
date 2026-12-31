@@ -1,4 +1,5 @@
 import {practiceSummary,practiceView} from './practice.js';
+import {createPopover} from './popover.js';
 import { StudyAPI } from './api.js';
 import { renderContent } from './content-renderer.js';
 import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js';
@@ -17,6 +18,9 @@ const renderFormulaPreview=(target,value)=>{
 };
 // Only these UI symbols use the navigation stroke styles.
 const symbols = {
+  system:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v18M15 5v14m3-12v10',
+  light:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
+  dark:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
   brand:'M3 5Q8 4 12 8Q16 4 21 5V18Q16 17 12 21Q8 17 3 18ZM12 8V21M6 2Q9 2 12 5Q15 2 18 2',
   home:'M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   practice:'M21 12a9 9 0 1 1-9-9M8 11l4 4 9-11',
@@ -38,11 +42,56 @@ function symbol(name) {
   svg.append(path);
   return svg;
 }
+const appearanceLabels={system:'跟随系统',light:'浅色',dark:'深色'};
+function updateAppearanceControl(root=document) {
+  const trigger=root.querySelector('.appearance-trigger');
+  if(!trigger)return;
+  const mode=document.documentElement.dataset.appearance||'system';
+  trigger.replaceChildren(symbol(mode));
+  trigger.title='外观 · '+appearanceLabels[mode];
+  trigger.setAttribute('aria-label',trigger.title);
+  root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.mode)));
+}
+document.addEventListener('appearancechange',()=>updateAppearanceControl());
+function appearanceControl() {
+  const host=element('div','','appearance');
+  const trigger=element('button','','appearance-trigger');
+  trigger.type='button';
+  trigger.setAttribute('aria-controls','appearance-list');
+  trigger.setAttribute('aria-expanded','false');
+  const panel=element('div','','appearance-panel');
+  panel.id='appearance-list';
+  panel.hidden=true;
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label','外观');
+  const pop=createPopover({panel,triggers:[trigger],
+    onOpen(){panel.hidden=false;trigger.setAttribute('aria-expanded','true')},
+    onClose(){
+      const restore=panel.contains(document.activeElement);
+      panel.hidden=true;trigger.setAttribute('aria-expanded','false');
+      if(restore)trigger.focus({preventScroll:true});
+    }
+  });
+  trigger.onclick=()=>pop.toggle();
+  for(const [mode,label] of Object.entries(appearanceLabels)){
+    const item=element('button',label);
+    item.type='button';item.dataset.mode=mode;item.prepend(symbol(mode));
+    item.onclick=()=>{
+      document.dispatchEvent(new CustomEvent('chooseappearance',{detail:mode}));
+      pop.close();
+    };
+    panel.append(item);
+  }
+  host.append(trigger,panel);
+  updateAppearanceControl(host);
+  return host;
+}
 function authView(mode) {
   const setup=mode==='setup',signup=mode==='signup';
   document.body.className='auth-body';
   view.className='auth-layout';
   view.innerHTML=`<a class="auth-brand" href="#login">自习室<span>.</span></a><section class="auth-card"><p class="eyebrow">MY STUDY SPACE</p><h1>${setup?'创建管理员账号':signup?'创建你的账号':'欢迎回到自习室'}</h1><p class="auth-intro">${setup?'使用管理员创建码设置管理员账号。':signup?'注册后即可拥有独立的私人空间和笔记。':'登录后查看和编辑学习笔记。'}</p><form id="login-form">${setup?'<label for="setup-key">账号创建码</label><input id="setup-key" name="setupKey" type="password" required autocomplete="off" maxlength="100">':''}<label for="username">用户名</label><input id="username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username"><label for="password">密码</label><input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="${setup||signup?'new-password':'current-password'}">${setup||signup?'<p class="field-hint">至少 8 个字符，不要求字母、数字或大小写组合。</p><label for="confirm-password">再次输入密码</label><input id="confirm-password" name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">':''}<p id="form-message" class="auth-message" role="status" aria-live="polite"></p><button type="submit" class="auth-submit">${setup||signup?'创建账号并进入':'登录'}</button></form><a class="auth-help" href="${setup||signup?'#login':'#signup'}">${setup||signup?'已有账号？返回登录':'首次使用？创建新账号'}</a>${!signup&&!setup?'<a class="auth-help" href="#setup">管理员创建入口</a>':''}</section><p class="auth-footer">自习室 / 我的学习空间</p>`;
+  view.prepend(appearanceControl());
   view.querySelector('.auth-brand').replaceChildren(symbol('brand'));
   view.querySelector('.auth-brand').setAttribute('aria-label','自习室');
   view.querySelector('.auth-card .eyebrow').remove();
@@ -92,7 +141,14 @@ function header(profile) {
   const avatar=element('b',Array.from(profile.username)[0]?.toUpperCase(),'ui-avatar');
   avatar.setAttribute('aria-hidden','true');
   menu.prepend(avatar);
-  menu.append(logout);top.append(menu);return top;
+  menu.append(appearanceControl(),logout);top.append(menu);
+  nav.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse')return;
+    const bounds=nav.getBoundingClientRect();
+    nav.style.setProperty('--shine',Math.round(event.clientX-bounds.left)+'px');
+  });
+  nav.addEventListener('pointerleave',()=>nav.style.removeProperty('--shine'));
+  return top;
 }
 async function homeView(profile,run) {
   const notes=await api.myNotes(),content={notes};
