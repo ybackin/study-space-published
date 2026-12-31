@@ -1,4 +1,7 @@
-import {questions} from './practice-bank.js';
+import {questions as bank} from './practice-bank.js?v=dd12d4c90f72';
+
+// A stale or mixed bank must never reintroduce unrelated chapters.
+const questions = bank.filter(q => q.subject === '数学');
 
 const chapters = [...new Set(questions.map(q => q.chapter))];
 const chapterIcons = {'微积分':'∫','线性代数':'A','微分方程':'y′'};
@@ -84,6 +87,14 @@ function shuffled() {
 }
 
 export function practiceView(id,query) {
+  if(query.has('subject')){
+    if(query.get('subject')!=='数学'){
+      query.delete('chapter');
+      query.delete('q');
+    }
+    query.delete('subject');
+    history.replaceState(null,'',query.size?'#practice?'+query:'#practice');
+  }
   const {state,save,notice}=session(id);
   const main=el('main','dr-main');
   const set=query.get('set');

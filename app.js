@@ -1,8 +1,8 @@
-import {practiceSummary,practiceView} from './practice.js';
+import {practiceSummary,practiceView} from './practice.js?v=479b9eb7d242';
 import {createPopover} from './popover.js';
 import { StudyAPI } from './api.js';
 import { renderContent } from './content-renderer.js';
-import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js';
+import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js?v=7ada91afde1d';
 import { readDocument, writeDocument } from './note-document.js';
 import {createMathPreview} from './latex-next-preview.js';
 import {mountLatexWorkbench} from './latex-next-workbench.js';
