@@ -8,7 +8,7 @@ import {createMathPreview} from './latex-next-preview.js?v=28ed65d7835e';
 import {mountLatexWorkbench} from './latex-next-workbench.js?v=8eb31eb60427';
 
 const view=document.getElementById('site-view');
-let api, currentProfile, revision=0, activeDraftBackup=null;
+let api, currentProfile, revision=0, activeDraftBackup=null, flushDraft=null;
 const pendingDrafts = new Set();
 function trackDraft(token, pending) {
   if (pending) pendingDrafts.add(token);
@@ -30,12 +30,12 @@ const symbols = {
   dark:'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
   home:'M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   practice:'M21 12a9 9 0 1 1-9-9M8 11l4 4 9-11',
-  private:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
   plaza:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
   content:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
   accounts:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20a7 6 0 0 1 14 0M18 9h5m-2.5-2.5v5',
   write:'M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 9-9 3 3-9 9Z',
   note:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 8h8m-8 4h8m-8 4h5',
+  trash:'M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7',
   next:'M9 5l7 7-7 7',
 };
 function symbol(name) {
@@ -136,11 +136,8 @@ function header(profile) {
   const nav=document.createElement('nav');nav.setAttribute('aria-label','主导航');
   const home=element('a','学习主页');home.href='#home';nav.append(home);
   const practice=element('a','练习室');practice.href='#practice';nav.append(practice);
-  const privateSpace=element('a','私人空间');privateSpace.href='#private';nav.append(privateSpace);
+  const content=element('a','我的笔记');content.href='#content';nav.append(content);
   const plaza=element('a','广场');plaza.href='#plaza';nav.append(plaza);
-  {
-    const content=element('a','内容管理');content.href='#content';nav.append(content);
-  }
   if(profile.role==='owner') {
     const accounts=element('a','账号管理');accounts.href='#accounts';nav.append(accounts);
   }
@@ -180,7 +177,7 @@ async function homeView(profile,run) {
   main.querySelectorAll('.note-item').forEach(item=>item.append(symbol('next')));
   const actions=element('div','','home-actions');
   const create=element('a','新建笔记','primary-link');create.prepend(symbol('write'));create.href='#editor';
-  const manage=element('a','管理笔记','secondary-link');manage.href='#content';
+  const manage=element('a','我的笔记','secondary-link');manage.href='#content';
   actions.append(manage,create);
   welcome.querySelector('.heading-label').replaceWith(actions);
   main.querySelector('.workspace').append(practiceSummary(profile.id));
@@ -190,55 +187,160 @@ async function homeView(profile,run) {
   const savedScroll=sessionStorage.getItem('study-home-scroll');
   if(savedScroll!==null){sessionStorage.removeItem('study-home-scroll');requestAnimationFrame(()=>window.scrollTo(0,Number(savedScroll)||0));}
 }
-function contentList(items,{emptyText='暂无笔记。'}={}) {
+function contentList(items,{filters,emptyText}) {
   const list=element('ul','','manage-list');
   if(!items.length) {list.append(element('li',emptyText,'manage-empty'));return list;}
-  for(const item of items) {
-    const meta=noteMetadata(item.date,item.status),row=element('li','','manage-row'),open=element('a','','note-management-link');
-    open.href='#editor?edit='+encodeURIComponent(item.id);
-    open.addEventListener('click',()=>sessionStorage.setItem('study-content-scroll',String(window.scrollY)));
+  for(const {note:item,meta,visibility} of items) {
+    const row=element('li','','manage-row'),open=element('a','','note-management-link');
+    open.href='#editor?edit='+encodeURIComponent(item.id)+(filters.size?'&'+filters:'');
+    open.addEventListener('click',()=>history.replaceState({listY:window.scrollY},''));
     open.append(element('strong',item.title),element('p',(item.summary||readDocument(item.body).source||'').slice(0,180)||'暂无正文'));
     const info=element('div','','note-list-meta');
     for(const tag of meta.tags) info.append(element('span',tag,'tag-chip tag-chip-static'));
     info.append(element('span',meta.status==='draft'?'编辑中':'已完成',meta.status==='draft'?'status-badge draft-badge':'status-badge'));
-    info.append(element('span',item.visibility==='public'&&meta.status==='published'?'公开':'私密','status-badge'));
-    info.append(element('span','更新于 '+new Date(item.updated_at||item.created_at).toLocaleString(),'note-meta'));
+    info.append(element('span',visibility==='public'?'公开':'私密','status-badge'));
+    const modified=new Date(item.updated_at||item.created_at);
+    if(Number.isFinite(modified.getTime())) {
+      const time=element('time',modified.toLocaleString('zh-CN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),'note-meta');
+      time.dateTime=modified.toISOString();info.append(time);
+    }
     open.append(info);
     const remove=element('button','删除','danger-button');remove.type='button';remove.addEventListener('click',async()=>{if(!confirm(`确定删除“${item.title}”吗？`))return;remove.disabled=true;try{await api.deleteNote(item.id);await show();}catch(error){remove.disabled=false;alert(error.message);}});
+    remove.setAttribute('aria-label','删除笔记：'+item.title);
+    remove.title='删除笔记';remove.replaceChildren(symbol('trash'));
     row.append(open,remove);list.append(row);
   }
   return list;
 }
-async function contentManagerView(profile,run,initialTag='') {
-  const notes=await api.myNotes();if(run!==revision)return;
+// Keep tag, status and visibility in the hash so Back and refresh restore the list.
+function libraryHash(filters) {
+  const params=new URLSearchParams();
+  for(const key of ['tag','status','visibility']) {
+    const value=filters.get(key);
+    if(value)params.set(key,value);
+  }
+  return '#content'+(params.size?'?'+params:'');
+}
+
+async function contentManagerView(profile,run,query) {
+  const notes=await api.myNotes();
+  if(run!==revision)return;
   document.body.className='';view.className='';view.replaceChildren(header(profile));
-  const main=element('main','','content-main');
-  main.innerHTML='<div class="page-heading"><div><p class="eyebrow">NOTE LIBRARY</p><h1>内容管理<span class="title-dot">.</span></h1><p class="page-intro">查看、筛选并继续编辑自己的笔记。</p></div></div><section class="panel"><div class="section-heading"><h2>我的笔记</h2><span class="count" id="note-count"></span></div><div class="note-filters"><label>标签<select id="filter-tag"><option value="">全部标签</option></select></label><label>状态<select id="filter-status"><option value="">全部状态</option><option value="draft">编辑中</option><option value="published">已完成</option></select></label><label>可见性<select id="filter-visibility"><option value="">全部</option><option value="private">私密</option><option value="public">公开</option></select></label></div><div id="manage-notes"></div></section>';
+  const main=element('main','','content-main notes-library');
+  main.innerHTML=`
+    <div class="library-heading">
+      <h1>我的笔记</h1>
+      <span id="note-count" role="status"></span>
+    </div>
+    <div class="library-filters">
+      <div id="filter-status" class="library-tabs" role="group" aria-label="笔记状态"></div>
+      <div class="library-tools">
+        <div id="filter-visibility" role="group" aria-label="可见性"></div>
+        <label class="library-tag">
+          <select id="filter-tag" aria-label="按标签筛选"><option value="">全部标签</option></select>
+        </label>
+      </div>
+    </div>
+    <section aria-labelledby="recent-heading">
+      <div class="library-sort"><h2 id="recent-heading">最近编辑</h2><button type="button" id="clear-filters" hidden>清除筛选</button></div>
+      <div id="manage-notes"></div>
+    </section>`;
   view.append(main);
-  const filterTag=main.querySelector('#filter-tag'),filterStatus=main.querySelector('#filter-status'),filterVisibility=main.querySelector('#filter-visibility'),listRoot=main.querySelector('#manage-notes'),tags=[...new Set(['数学',...notes.flatMap(note=>noteMetadata(note.date).tags)])].sort((a,b)=>a.localeCompare(b,'zh-CN'));
-  for(const tag of tags){const option=element('option',tag);option.value=tag;filterTag.append(option);}
-  filterTag.value=initialTag;
-  const render=()=>{const filtered=notes.filter(note=>{const meta=noteMetadata(note.date,note.status);return (!filterTag.value||meta.tags.includes(filterTag.value))&&(!filterStatus.value||meta.status===filterStatus.value)&&(!filterVisibility.value||note.visibility===filterVisibility.value);});document.getElementById('note-count').textContent=filtered.length+' 篇';listRoot.replaceChildren(contentList(filtered,{emptyText:notes.length?'没有符合筛选条件的笔记。':'还没有笔记，去学习主页新建一篇。'}));};
-  [filterTag,filterStatus,filterVisibility].forEach(select=>select.addEventListener('change',render));render();
-  const savedScroll=sessionStorage.getItem('study-content-scroll');if(savedScroll!==null){sessionStorage.removeItem('study-content-scroll');requestAnimationFrame(()=>window.scrollTo(0,Number(savedScroll)||0));}
+  const filterTag=main.querySelector('#filter-tag'),listRoot=main.querySelector('#manage-notes');
+  const clear=main.querySelector('#clear-filters'),count=main.querySelector('#note-count');
+  const tagCounts=new Map();
+  const entries=notes.map(note=>{
+    const meta=noteMetadata(note.date,note.status);
+    for(const tag of new Set(meta.tags))tagCounts.set(tag,(tagCounts.get(tag)||0)+1);
+    const visibility=meta.status==='published'&&note.visibility==='public'?'public':'private';
+    return {note,meta,visibility};
+  });
+  for(const [tag,n] of [...tagCounts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'))) {
+    filterTag.add(new Option(tag+' · '+n,tag));
+  }
+  const filters=new URLSearchParams();
+  if(tagCounts.has(query.get('tag')))filters.set('tag',query.get('tag'));
+  filterTag.value=filters.get('tag')||'';
+  const controls=[];
+  function addFilters(key,options) {
+    const group=main.querySelector('#filter-'+key);
+    if(options.some(([value])=>value&&query.get(key)===value))filters.set(key,query.get(key));
+    for(const [value,label,total] of options) {
+      const button=element('button',label);
+      button.type='button';button.dataset.value=value;
+      button.append(element('span',String(total)));
+      button.addEventListener('click',()=>{
+        if(!value || (key==='visibility' && filters.get(key)===value))filters.delete(key);
+        else filters.set(key,value);
+        render();
+      });
+      controls.push({key,value,button});group.append(button);
+    }
+  }
+  const drafts=entries.filter(e=>e.meta.status==='draft').length;
+  const shared=entries.filter(e=>e.visibility==='public').length;
+  addFilters('status',[['','全部',entries.length],['draft','编辑中',drafts],['published','已完成',entries.length-drafts]]);
+  addFilters('visibility',[['private','私密',entries.length-shared],['public','公开',shared]]);
+  function render() {
+    for(const {key,value,button} of controls)button.setAttribute('aria-pressed',String((filters.get(key)||'')===value));
+    const filtered=entries.filter(({meta,visibility})=>
+      (!filterTag.value||meta.tags.includes(filterTag.value))&&
+      (!filters.has('status')||filters.get('status')===meta.status)&&
+      (!filters.has('visibility')||filters.get('visibility')===visibility));
+    count.textContent=filters.size?'筛选出 '+filtered.length+' 篇':'共 '+filtered.length+' 篇';
+    clear.hidden=!filters.size;
+    const hash=libraryHash(filters);
+    if(location.hash!==hash)history.replaceState(null,'',hash);
+    const list=contentList(filtered,{filters,emptyText:notes.length?'没有符合筛选条件的笔记。':'还没有笔记。'});
+    if(!notes.length) {
+      const home=element('a','前往学习主页','dr-link');home.href='#home';
+      list.firstElementChild.append(home);
+    }
+    listRoot.replaceChildren(list);
+  }
+  filterTag.onchange=()=>{
+    if(filterTag.value)filters.set('tag',filterTag.value);else filters.delete('tag');
+    render();
+  };
+  clear.onclick=()=>{for(const key of [...filters.keys()])filters.delete(key);filterTag.value='';render();};
+  render();
+  const y=history.state?.listY||0;
+  requestAnimationFrame(()=>{if(run===revision)window.scrollTo({top:y,behavior:'instant'})});
 }
-async function privateSpaceView(profile,run) {
-  const notes=await api.myNotes();if(run!==revision)return;
-  document.body.className='';view.className='';view.replaceChildren(header(profile));
-  const main=element('main','','content-main');
-  main.innerHTML='<div class="page-heading"><div><p class="eyebrow">PERSONAL SPACE</p><h1>私人空间<span class="title-dot">.</span></h1><p class="page-intro">查看笔记进度与最近编辑。</p></div><a class="secondary-link" href="#content">管理全部笔记</a></div>';
-  const overview=element('section','','private-overview');
-  for(const [number,label] of [[notes.length,'全部笔记'],[notes.filter(note=>note.status==='draft').length,'编辑中'],[notes.filter(note=>note.status==='published').length,'已完成'],[notes.filter(note=>note.visibility==='private').length,'私密']]){const card=element('div','','private-stat panel');card.append(element('strong',String(number)),element('span',label));overview.append(card);}
-  main.append(overview);
-  const tagCounts=new Map();for(const note of notes)for(const tag of noteMetadata(note.date).tags)tagCounts.set(tag,(tagCounts.get(tag)||0)+1);
-  const tags=element('section','','panel private-tags');tags.append(element('h2','常用标签'));const tagLinks=element('div','','private-tag-links');for(const [tag,count] of tagCounts){const link=element('a',`${tag} · ${count}`,'tag-chip');link.href='#content?tag='+encodeURIComponent(tag);tagLinks.append(link);}if(!tagLinks.children.length)tagLinks.append(element('p','还没有使用标签。','manage-empty'));tags.append(tagLinks);main.append(tags);
-  const recent=element('section','','panel');recent.append(element('div','最近编辑','section-heading'));recent.append(contentList(notes.slice(0,6),{emptyText:'还没有笔记，去学习主页新建一篇。'}));main.append(recent);view.append(main);
-}
-async function editorView(profile,run,editId='',restore=false) {
+async function editorView(profile,run,editId='',restore=false,back='#content') {
   const notes=await api.myNotes();if(run!==revision)return;
   document.body.className='editor-page';view.className='';view.replaceChildren(header(profile));
   const main=element('main','','content-main editor-main');
-  main.innerHTML='<div class="page-heading"><div><p class="eyebrow">NOTE EDITOR</p><h1 id="editor-title">新建笔记<span class="title-dot">.</span></h1><p class="page-intro">内容会自动保存为私密草稿；完成后可选择是否公开。</p></div><a class="secondary-link" href="#content">返回内容管理</a></div><section class="panel editor-panel"><form id="note-form" class="content-form note-editor-form"><label for="note-title">标题</label><input id="note-title" name="title" maxlength="100" placeholder="例如：线性代数第一章"><div id="note-workbench-root"></div><div class="tag-picker" id="tag-picker"></div><div class="form-split"><div><label for="note-date">日期</label><input id="note-date" name="date" type="date"></div><div><label for="note-visibility">完成后可见性</label><select id="note-visibility" name="visibility"><option value="private">私密</option><option value="public">公开到广场</option></select></div></div><p class="form-status" role="status">输入标题或正文后将自动保存为草稿。</p><div class="editor-actions"><button class="secondary-link" type="submit">立即保存草稿</button><button class="auth-submit" id="complete-note" type="button">完成并保存</button></div></form></section>';
+  main.innerHTML=`
+    <div class="page-heading">
+      <a class="secondary-link" href="#content">我的笔记</a>
+      <h1 id="editor-title">新建笔记</h1>
+    </div>
+    <section class="panel editor-panel">
+      <form id="note-form" class="content-form note-editor-form">
+        <input id="note-title" name="title" maxlength="100" aria-label="笔记标题" placeholder="笔记标题">
+        <div id="note-workbench-root"></div>
+        <div class="editor-footer">
+          <details class="note-settings">
+            <summary>笔记设置</summary>
+            <div class="settings-body">
+              <div class="tag-picker" id="tag-picker"></div>
+              <div class="form-split">
+                <div><label for="note-date">日期</label><input id="note-date" name="date" type="date"></div>
+                <div><label for="note-visibility">完成后可见性</label><select id="note-visibility" name="visibility"><option value="private">私密</option><option value="public">公开到广场</option></select></div>
+              </div>
+            </div>
+          </details>
+          <p class="form-status" role="status">输入后自动保存为私密草稿</p>
+          <div class="editor-actions">
+            <button class="secondary-link" type="submit">保存草稿</button>
+            <button class="auth-submit" id="complete-note" type="button">完成并保存</button>
+          </div>
+        </div>
+      </form>
+    </section>`;
+  main.querySelector('.page-heading a').href=back;
+  window.scrollTo({top:0,behavior:'instant'});
   const workbenchRoot=main.querySelector('#note-workbench-root');
   view.append(main);
   const form=main.querySelector('#note-form'),titleInput=form.elements.title,dateInput=form.elements.date,visibilityInput=form.elements.visibility,status=form.querySelector('.form-status'),tagRoot=main.querySelector('#tag-picker'),tagPicker=setupTagPicker(tagRoot,notes.flatMap(note=>noteMetadata(note.date).tags));
@@ -247,6 +349,10 @@ async function editorView(profile,run,editId='',restore=false) {
   const record=()=>{historyStack.splice(historyIndex+1);historyStack.push(snapshot());if(historyStack.length>200)historyStack.shift();historyIndex=historyStack.length-1;};
   const workbench=mountLatexWorkbench(workbenchRoot,{document:doc,onChange:next=>{doc=next;record();workbenchRoot.dispatchEvent(new Event('input',{bubbles:true}));}});
   const summary=workbenchRoot,preview=workbench.previewHost;
+  const colorButton=workbenchRoot.querySelector('.math-color-trigger');
+  colorButton.setAttribute('aria-label','文字与公式颜色');
+  colorButton.title='文字与公式颜色';
+  colorButton.textContent='颜色';
   Object.defineProperties(summary,{
     value:{get:()=>workbench.editor.getValue()},
     scrollTop:{get:()=>workbench.editor.view.scrollDOM.scrollTop,set:value=>{workbench.editor.view.scrollDOM.scrollTop=value;}},
@@ -255,9 +361,6 @@ async function editorView(profile,run,editId='',restore=false) {
   });
   summary.focus=()=>workbench.editor.focus();
   summary.setSelectionRange=(from,to=from)=>workbench.editor.view.dispatch({selection:{anchor:from,head:to},scrollIntoView:true});
-  const settings=element('details','','note-settings'),settingsBody=element('div','','settings-body'),footer=element('div','','editor-footer');
-  settings.append(element('summary','笔记设置'));settingsBody.append(tagRoot,form.querySelector('.form-split'));settings.append(settingsBody);
-  footer.append(settings,status,form.querySelector('.editor-actions'));form.append(footer);
   summary.addEventListener('keydown',event=>{
     if(!(event.ctrlKey||event.metaKey)||!['z','y'].includes(event.key.toLowerCase()))return;
     event.preventDefault();event.stopPropagation();
@@ -273,17 +376,26 @@ async function editorView(profile,run,editId='',restore=false) {
   const clearLocal=()=>{try{localStorage.removeItem(localKey(noteId));localStorage.removeItem(localKey(null));}catch{}};
   const applyValues=values=>{titleInput.value=values.title||'';doc={source:values.summary||'',marks:Array.isArray(values.marks)?values.marks:[],mathColors:Array.isArray(values.mathColors)?values.mathColors:[]};workbench.setDocument(doc);historyStack=[snapshot()];historyIndex=0;dateInput.value=values.date||'';tagPicker.set(Array.isArray(values.tags)?values.tags:[]);visibilityInput.value=values.visibility==='public'?'public':'private';};
   const findBackup=id=>{try{return JSON.parse(localStorage.getItem(localKey(id))||'null');}catch{return null;}};
-  if(editId){const rows=await api.note(editId);if(run!==revision)return;const note=rows[0];if(!note||note.author_id!==profile.id)throw new Error('笔记不存在或当前账号无权编辑。');const meta=noteMetadata(note.date,note.status);noteStatus=meta.status;titleInput.value=note.title;doc=readDocument(note.body||note.summary||'');workbench.setDocument(doc);historyStack=[snapshot()];dateInput.value=meta.date;tagPicker.set(meta.tags);visibilityInput.value=meta.desiredVisibility==='public'||note.visibility==='public'?'public':'private';main.querySelector('#editor-title').firstChild.textContent=meta.status==='draft'?'继续编辑草稿':'编辑笔记';const backup=findBackup(editId);if(backup?.updatedAt&&new Date(backup.updatedAt)>new Date(note.updated_at||note.created_at)){if(confirm('发现比云端更新的本地内容，是否恢复？'))applyValues(backup.values);else localStorage.removeItem(localKey(editId));}status.textContent=meta.status==='draft'?'这是尚未完成的草稿，编辑后会自动保存。':'修改后会自动保存为私密草稿；完成后可重新发布。';}
+  if(editId){const rows=await api.note(editId);if(run!==revision)return;const note=rows[0];if(!note||note.author_id!==profile.id)throw new Error('笔记不存在或当前账号无权编辑。');const meta=noteMetadata(note.date,note.status);noteStatus=meta.status;titleInput.value=note.title;doc=readDocument(note.body||note.summary||'');workbench.setDocument(doc);historyStack=[snapshot()];dateInput.value=meta.date;tagPicker.set(meta.tags);visibilityInput.value=meta.desiredVisibility==='public'||note.visibility==='public'?'public':'private';main.querySelector('#editor-title').textContent=meta.status==='draft'?'编辑草稿':'编辑笔记';const backup=findBackup(editId);if(backup?.updatedAt&&new Date(backup.updatedAt)>new Date(note.updated_at||note.created_at)){if(confirm('发现比云端更新的本地内容，是否恢复？'))applyValues(backup.values);else localStorage.removeItem(localKey(editId));}status.textContent=meta.status==='draft'?'草稿会自动保存':'修改后自动转为私密草稿，完成后可重新发布';}
   const syncPreviewScroll=()=>{const editable=Math.max(1,summary.scrollHeight-summary.clientHeight),rendered=Math.max(0,preview.scrollHeight-preview.clientHeight);preview.scrollTop=(summary.scrollTop/editable)*rendered;};
   workbench.editor.view.scrollDOM.addEventListener('scroll',syncPreviewScroll);
   summary.addEventListener('input',()=>requestAnimationFrame(syncPreviewScroll));
   const draftToken=Symbol();
-  const persistDraft=()=>{const version=editVersion,values=collect('draft');if(!titleInput.value.trim()&&!summary.value.trim()){trackDraft(draftToken,false);return Promise.resolve();}trackDraft(draftToken,true);status.textContent='正在保存草稿…';saveChain=saveChain.then(async()=>{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('草稿没有写入数据库，请检查网络后重试。');if(!noteId){noteId=rows[0].id;history.replaceState(null,'',`#editor?edit=${encodeURIComponent(noteId)}`);localStorage.removeItem(localKey(null));}noteStatus='draft';savedVersion=version;if(editVersion>savedVersion){cacheLocal();status.textContent='有新修改，继续同步…';scheduleSave();}else{clearLocal();trackDraft(draftToken,false);status.textContent='草稿已保存。';}}).catch(error=>{cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;});return saveChain;};
+  const persistDraft=()=>{const version=editVersion,values=collect('draft');if(!titleInput.value.trim()&&!summary.value.trim()){trackDraft(draftToken,false);return Promise.resolve();}trackDraft(draftToken,true);status.textContent='正在保存草稿…';saveChain=saveChain.then(async()=>{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('草稿没有写入数据库，请检查网络后重试。');if(!noteId){noteId=rows[0].id;if(run===revision)history.replaceState(null,'',`#editor?edit=${encodeURIComponent(noteId)}`);localStorage.removeItem(localKey(null));}noteStatus='draft';savedVersion=version;if(editVersion>savedVersion){cacheLocal();status.textContent='有新修改，继续同步…';scheduleSave();}else{clearLocal();trackDraft(draftToken,false);status.textContent='草稿已保存。';}}).catch(error=>{cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;});return saveChain;};
   const scheduleSave=()=>{editVersion++;trackDraft(draftToken,true);cacheLocal();clearTimeout(timer);timer=setTimeout(persistDraft,1200);};
   for(const control of [titleInput,summary,dateInput,visibilityInput]){control.addEventListener('input',scheduleSave);control.addEventListener('change',scheduleSave);}
   tagRoot.addEventListener('change',scheduleSave);
   form.addEventListener('submit',async event=>{event.preventDefault();clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';return;}cacheLocal();await persistDraft();});
-  main.querySelector('#complete-note').addEventListener('click',async()=>{clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';titleInput.focus();return;}if(editVersion>savedVersion)await persistDraft();const values=collect('published');status.textContent='正在保存完成状态…';const button=main.querySelector('#complete-note');button.disabled=true;trackDraft(draftToken,true);try{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('笔记没有保存成功。');clearLocal();trackDraft(draftToken,false);status.textContent='已完成并保存。';location.hash='content';}catch(error){cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;button.disabled=false;}});
+  main.querySelector('#complete-note').addEventListener('click',async()=>{clearTimeout(timer);if(!titleInput.value.trim()&&!summary.value.trim()){status.textContent='请先输入标题或正文。';titleInput.focus();return;}if(editVersion>savedVersion)await persistDraft();const values=collect('published');status.textContent='正在保存完成状态…';const button=main.querySelector('#complete-note');button.disabled=true;trackDraft(draftToken,true);try{const rows=noteId?await api.updateNote(noteId,values):await api.addNote(values);if(!rows?.length)throw new Error('笔记没有保存成功。');clearLocal();trackDraft(draftToken,false);status.textContent='已完成并保存。';flushDraft=null;location.hash='content';}catch(error){cacheLocal();status.textContent='保存失败，内容已暂存在本机：'+error.message;button.disabled=false;}});
+  // The list must wait for a just-typed note, even before the idle timer fires.
+  flushDraft=()=>{
+    clearTimeout(timer);
+    if(editVersion<=savedVersion || !form.isConnected)return saveChain;
+    return saveChain.then(()=>{
+      clearTimeout(timer);
+      if(editVersion>savedVersion)return persistDraft();
+    });
+  };
   activeDraftBackup=cacheLocal;window.addEventListener('pagehide',activeDraftBackup);
   if(!editId){const backup=findBackup(null);if(backup?.values){if(restore||confirm('发现未同步的本地草稿，是否恢复？')){applyValues(backup.values);scheduleSave();}else localStorage.removeItem(localKey(null));}}
 }
@@ -328,9 +440,20 @@ async function accountsView(profile,run) {
 }
 async function show() {
   if(activeDraftBackup){window.removeEventListener('pagehide',activeDraftBackup);activeDraftBackup=null;}
-  const run=++revision,hash=location.hash.slice(1) || 'home',parts=hash.split('?'),path=parts[0],query=new URLSearchParams(parts[1]||'');
-  const pageNames={home:'学习主页',practice:'数学练习',content:'内容管理',editor:'编辑笔记',private:'私人空间',plaza:'广场',accounts:'账号管理',signup:'注册',setup:'创建管理员账号'};
+  const run=++revision,hash=location.hash.slice(1)||'home',parts=hash.split('?'),query=new URLSearchParams(parts[1]||'');
+  let path=parts[0];
+  if(path==='private') {
+    path=query.has('edit')||query.has('restore')?'editor':'content';
+    history.replaceState(history.state,'','#'+path+(query.size?'?'+query:''));
+  }
+  const pageNames={home:'学习主页',practice:'数学练习',content:'我的笔记',editor:'编辑笔记',plaza:'广场',accounts:'账号管理',signup:'注册',setup:'创建管理员账号'};
   document.title=Object.hasOwn(pageNames,path)?pageNames[path]+' · 往则成':'往则成';
+  const finish=flushDraft;
+  flushDraft=null;
+  if(finish && api.session && (path==='content'||path==='home')) {
+    await finish();
+    if(run!==revision)return;
+  }
   if(!api.session) {if(!['setup','signup','login'].includes(path)) {location.hash='login';return;}authView(path==='setup'?'setup':path==='signup'?'signup':'login');return;}
   try {
     currentProfile=await api.profile();
@@ -341,7 +464,12 @@ async function show() {
       window.scrollTo(0,0);
       return;
     }
-    if(path==='accounts') await accountsView(currentProfile,run);else if(path==='content') await contentManagerView(currentProfile,run,query.get('tag')||'');else if(path==='editor') await editorView(currentProfile,run,query.get('edit')||'',query.get('restore')==='1');else if(path==='private'&&(query.has('edit')||query.has('restore'))) {location.hash='editor?'+query.toString();return;}else if(path==='private') await privateSpaceView(currentProfile,run);else if(path==='plaza') await plazaView(currentProfile,run);else if(path.startsWith('note/')) await noteView(currentProfile,run,path.slice(5));else await homeView(currentProfile,run);
+    if(path==='accounts') await accountsView(currentProfile,run);
+    else if(path==='content') await contentManagerView(currentProfile,run,query);
+    else if(path==='editor') await editorView(currentProfile,run,query.get('edit')||'',query.get('restore')==='1',libraryHash(query));
+    else if(path==='plaza') await plazaView(currentProfile,run);
+    else if(path.startsWith('note/')) await noteView(currentProfile,run,path.slice(5));
+    else await homeView(currentProfile,run);
   } catch(error) {
     if(run!==revision)return;
     api.save(null);authView('login');document.getElementById('form-message').textContent=error.message;
