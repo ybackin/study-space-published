@@ -293,13 +293,11 @@ a.tag-chip:hover,button.tag-chip:hover {background:none;text-decoration:underlin
 .math-source-host .cm-editor .cm-content {caret-color:var(--text)}
 .math-source-host .cm-editor .cm-cursor {border-left-color:var(--text)}
 .math-source-host .cm-editor .cm-activeLine {background:var(--wash)}
-.math-source-host .cm-editor .cm-tooltip {color:var(--text);background:var(--surface);border-color:var(--line);box-shadow:0 8px 30px var(--shadow)}
-.math-source-host .cm-editor .cm-tooltip-autocomplete ul li[aria-selected] {background:var(--accent-on);color:var(--text)}
+.math-source-host .cm-editor .cm-tooltip:not(.tex-suggestions) {color:var(--text);background:var(--surface);border-color:var(--line);box-shadow:0 8px 30px var(--shadow)}
 [data-theme=light] .math-source-host .cm-editor .cm-selectionBackground {background-color:#c3ddff!important}
 [data-theme=light] .math-source-host .cm-keyword {color:var(--ink-blue)}
 [data-theme=light] .math-source-host .cm-bracket {color:var(--ink-orange)}
 [data-theme=light] .math-source-host .cm-operator {color:var(--ink-purple)}
-[data-theme=light] .math-source-host .cm-completionDetail {opacity:1;color:var(--muted)}
 @media(min-width:900px) and (min-height:600px){
   .editor-main {height:calc(100dvh - var(--bar-height));padding-block:clamp(4px,1.1vh,16px) clamp(10px,1.8vh,22px);gap:0;grid-template-columns:minmax(0,1fr)}
   .note-editor-form {grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:.35rem}

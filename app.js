@@ -5,7 +5,7 @@ import { renderContent } from './content-renderer.js?v=edd2393898db';
 import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js?v=7a616093ee5b';
 import { readDocument, writeDocument } from './note-document.js?v=eab62a9a2efa';
 import {createMathPreview} from './latex-next-preview.js?v=28ed65d7835e';
-import {mountLatexWorkbench} from './latex-next-workbench.js?v=8eb31eb60427';
+import {mountLatexWorkbench} from './latex-next-workbench.js?v=eab34a19c28e';
 
 const view=document.getElementById('site-view');
 let api, currentProfile, revision=0, activeDraftBackup=null, flushDraft=null;

@@ -31,4 +31,61 @@
 .note-placeholder{margin:0;color:#78879d}
 .math-status{min-height:17px;color:#93a2b8;font-size:11px}
 @media(max-width:700px){.playground{height:auto;min-height:100dvh;padding:10px}.playground-header{display:block}.playground-hint{display:none}#math-workbench-root{min-height:0}.math-workbench{height:auto;grid-template-rows:auto auto auto}.math-work-area{grid-template-rows:260px 320px}.math-toolbar{align-items:flex-start}.math-color-trigger{max-width:82px;white-space:normal!important;height:auto!important;min-height:34px}.math-preview-host{font-size:17px;padding:12px}}
+/* The symbol column is a visual hint. Command labels stay ordinary text. */
+.cm-editor .cm-tooltip.tex-suggestions {
+  --suggest-bg:#373739;--suggest-border:#59595c;--suggest-ink:#f0f0f2;
+  --suggest-match:#94baff;--suggest-selected:#8eb5ff;--suggest-on:#101d34;
+  --suggest-hover:#ffffff12;--suggest-scroll:#818185;
+  background:var(--suggest-bg);border:1px solid var(--suggest-border);color:var(--suggest-ink);
+  border-radius:9px;overflow:hidden;box-shadow:0 6px 22px #0003;
+  width:min(224px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  font:normal 400 15px/1.3 var(--note-editor-font);
+}
+[data-theme=light] .cm-tooltip.tex-suggestions {
+  --suggest-bg:#fff;--suggest-border:#d8dbe1;--suggest-ink:#222734;
+  --suggest-match:#185cbe;--suggest-selected:#a9caff;--suggest-on:#0c244a;
+  --suggest-hover:#edf2fa;--suggest-scroll:#a6afbd;box-shadow:0 6px 22px #1a32501c;
+}
+.cm-editor .cm-tooltip.tex-suggestions > ul {
+  font:inherit;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  max-height:min(260px,40dvh);padding:4px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--suggest-scroll) transparent;
+}
+.cm-editor .cm-tooltip.tex-suggestions > ul > li {
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  height:36px;line-height:1.3;padding:0 10px 0 13px;border-radius:6px;position:relative;
+}
+.cm-editor .tex-suggestions li:hover {background:var(--suggest-hover)}
+.cm-editor .cm-tooltip.tex-suggestions > ul > li[aria-selected=true] {
+  background:var(--suggest-selected);color:var(--suggest-on)
+}
+.tex-suggestions .cm-completionLabel {font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tex-suggestions .cm-completionMatchedText {text-decoration:none;font-weight:700;color:var(--suggest-match)}
+.tex-suggestions li[aria-selected=true] .cm-completionMatchedText {color:inherit}
+.tex-suggestions .cm-completionDetail {
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap;
+  overflow:hidden;font:inherit;margin:0;
+}
+.tex-suggestions .tex-sample {
+  display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:22px;
+  font:normal 19px/1 "Cambria Math","STIX Two Math","Segoe UI Symbol",serif;opacity:.9;
+}
+.tex-suggestions .tex-sample-wide {font-size:16px}
+.tex-suggestions .tex-bounds,.tex-suggestions .tex-limits {position:relative}
+.tex-suggestions :is(.tex-bounds,.tex-limits)::before,
+.tex-suggestions :is(.tex-bounds,.tex-limits)::after {
+  content:'';position:absolute;width:4px;height:4px;border:1px solid currentColor;
+}
+.tex-suggestions .tex-bounds::before {right:0;top:0}
+.tex-suggestions .tex-bounds::after {right:3px;bottom:0}
+.tex-suggestions .tex-limits {font-size:15px}
+.tex-suggestions .tex-limits::before {top:-6px}
+.tex-suggestions .tex-limits::after {bottom:-6px}
+.tex-suggestions .tex-ratio {flex-direction:column;font-size:12px}
+.tex-suggestions .tex-ratio span:first-child {padding:0 2px 1px;border-bottom:1px solid currentColor}
+.tex-suggestions .tex-binomial {border-inline:1px solid currentColor;border-radius:50%}
+.tex-suggestions .tex-binomial span:first-child {border:0}
+@media(pointer:coarse) {
+  .cm-editor .cm-tooltip.tex-suggestions > ul > li {height:42px}
+}
 
