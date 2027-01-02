@@ -3,9 +3,9 @@ import {createPopover} from './popover.js?v=e58eb6802b21';
 import { StudyAPI } from './api.js?v=f0f5bcf4a0b5';
 import { renderContent } from './content-renderer.js?v=edd2393898db';
 import { noteMetadata, encodeMetadata, setupTagPicker } from './editor-helpers.js?v=7a616093ee5b';
-import { readDocument, writeDocument } from './note-document.js?v=e9839e3b1b60';
-import {createMathPreview} from './latex-next-preview.js?v=74e52f382e0f';
-import {mountLatexWorkbench,mountWriterTools} from './latex-next-workbench.js?v=9a5515ceabb8';
+import { readDocument, writeDocument } from './note-document.js?v=d2a2994183b4';
+import {createMathPreview} from './latex-next-preview.js?v=ca8942a2c7bd';
+import {mountLatexWorkbench,mountWriterTools} from './latex-next-workbench.js?v=270d0f6dc7c4';
 
 const view=document.getElementById('site-view');
 let api, currentProfile, revision=0, activeDraftBackup=null, flushDraft=null;

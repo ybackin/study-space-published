@@ -1,4 +1,4 @@
-import {parseLatexSource, sourceChange} from './latex-next-model.js?v=8a1119dda4ca';
+import {parseLatexSource, sourceChange} from './latex-next-model.js?v=8dca647ee907';
 
 const COLOR_VALUES = Object.freeze({
   default:'', red:'#ff7c86', orange:'#ffb46b', yellow:'#f5d779',

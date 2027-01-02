@@ -7,6 +7,32 @@ const digit = c => !!c && c >= '0' && c <= '9';
 const cjk = c => !!c && /[\u2e80-\u9fff\uf900-\ufaff]/u.test(c);
 const mathPunctuation = c => !!c && '_^=+*/<>(),.[]|-'.includes(c);
 const whitespace = c => c === ' ' || c === '\t';
+const integralCommands = new Set(['int','iint','iiint','iiiint','oint','idotsint','intop']);
+// An infix command joins its left operand. A standalone command cannot turn
+// the preceding prose into math retroactively.
+const infixCommands = new Set(['cdot','times','div','pm','mp','le','leq','ge','geq','ne','neq','approx','equiv','sim','propto','in','notin','subset','subseteq','cup','cap','to','mapsto','Rightarrow','leftrightarrow','Leftrightarrow']);
+function commandEnd(source,slash) {
+  let end=slash+1;
+  while(asciiLetter(source[end]))end++;
+  return end;
+}
+
+function prosePrefixEnd(source,start) {
+  if (!asciiLetter(source[start]) && !digit(source[start])) return start;
+  let end=start;
+  while(asciiLetter(source[end])||digit(source[end]))end++;
+  let slash=end;
+  if(source[slash]===','||source[slash]==='.')slash++;
+  while(whitespace(source[slash]))slash++;
+  if(source[slash]!=='\\'||!asciiLetter(source[slash+1])){
+    // Plain words need no second scan from each character.
+    return mathPunctuation(source[slash]) || mathPunctuation(source[end]) || source[end]==='{' ? start : end;
+  }
+  const command=source.slice(slash+1,commandEnd(source,slash));
+  if (slash===end && /^\d+$/.test(source.slice(start,end)) &&
+      ['pi','theta','alpha','beta','gamma','sin','cos','tan','sqrt'].includes(command))return start;
+  return infixCommands.has(command)?start:slash;
+}
 
 function readEnvironment(source, start) {
   if (!source.startsWith('\\begin{', start)) return null;
@@ -35,8 +61,7 @@ function readRun(source, start) {
   let cursor = start, curly = 0, square = 0;
   let sawMath = source[start] === '\\', sawCommand = false;
   let closedGroup = false, scriptPending = false, completedScript = false;
-  const openingCommand = source[start] === '\\' ? source.slice(start+1).match(/^[A-Za-z]+/)?.[0] : '';
-  const integral = ['int','iint','iiint','oint'].includes(openingCommand);
+  let integral=false, afterInfix=false;
   while (cursor < source.length) {
     const char = source[cursor];
     if (char === '\n' || char === '\r' || cjk(char)) break;
@@ -50,8 +75,11 @@ function readRun(source, start) {
         if (',;:! {}%$&#_^'.includes(source[cursor + 1] || '\0')) {cursor += 2; continue;}
         break;
       }
-      cursor += 2;
-      while (asciiLetter(source[cursor])) cursor++;
+      const end=commandEnd(source,cursor);
+      const command=source.slice(cursor+1,end);
+      if (!curly && !square && integralCommands.has(command)) integral=true;
+      afterInfix=infixCommands.has(command);
+      cursor=end;
       sawCommand = sawMath = true;
       closedGroup = false;
       if (scriptPending) {scriptPending=false;completedScript=true;}
@@ -71,12 +99,13 @@ function readRun(source, start) {
       const followsMath = right === '\\' && asciiLetter(source[next + 1]) ||
         mathPunctuation(right) ||
         sawCommand && (asciiLetter(right) || digit(right)) &&
-          (integral ||
+          (afterInfix || integral && !(source[cursor-2]==='d' && asciiLetter(left)) ||
            mathPunctuation(left) && '=+*/<>-'.includes(left));
       if (followsMath) { cursor = next; continue; }
       break;
     }
     if (asciiLetter(char) || digit(char) || mathPunctuation(char)) {
+      afterInfix=false;
       if ('_^=<>'.includes(char)) sawMath = true;
       if (!curly && !square) {
         if (char==='_' || char==='^') {scriptPending=true;completedScript=false;closedGroup=false;}
@@ -128,6 +157,11 @@ export function parseLatexSource(source) {
       cursor = textStart = cursor + 1;
       continue;
     }
+    // Consume the whole prefix at once, including spaces. The next pass starts
+    // at the slash, so environments and ordinary commands use the same paths
+    // with or without leading prose.
+    const proseEnd=prosePrefixEnd(source,cursor);
+    if(proseEnd>cursor){cursor=proseEnd;continue;}
     const end = readRun(source, cursor);
     if (end > cursor) {
       flushText(cursor);
