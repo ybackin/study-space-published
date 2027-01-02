@@ -241,53 +241,6 @@ a.tag-chip:hover,button.tag-chip:hover {background:none;text-decoration:underlin
 .plaza-card {border-radius:10px}
 /* Keep the appearance popover above the editor toolbar and CodeMirror layers. */
 .editor-page .topbar {position:relative;z-index:35}
-/* Editor chrome only. Never restyle MathJax's internal SVG. */
-.editor-main {max-width:var(--reading-width);padding-top:1rem}
-.editor-main .page-heading {align-items:center;justify-content:flex-start;gap:.75rem;margin:0}
-.editor-main .page-heading .secondary-link {
-  display:inline-flex;min-height:36px;padding:0;background:none;color:var(--muted);font-size:.86rem;font-weight:500;
-}
-.editor-main .page-heading .secondary-link:hover {color:var(--text)}
-.editor-main .page-heading h1 {font-size:.86rem;font-weight:550;letter-spacing:0}
-.editor-main .page-heading h1::before {content:'/';margin-right:.75rem;color:var(--muted-dim);font-weight:400}
-.editor-panel {border:0;background:none;box-shadow:none;overflow:visible}
-.note-editor-form {padding:0;min-width:0}
-.note-editor-form #note-title {
-  min-width:0;min-height:0;height:auto;padding:.25rem 0 .65rem;border:0;border-radius:0;
-  font-size:clamp(1.65rem,2.65vw,2.25rem);font-weight:650;line-height:1.3;letter-spacing:-.025em;
-  background:transparent;box-shadow:none;
-}
-.note-editor-form #note-title:focus {background:none;box-shadow:inset 0 -2px var(--blue)}
-.note-editor-form #note-title::placeholder {color:var(--muted-dim);opacity:.85}
-.editor-page .math-workbench,.editor-page .math-work-area {grid-template-columns:minmax(0,1fr)}
-.editor-page .math-toolbar {border-block:1px solid var(--line-soft);padding-block:4px}
-.editor-page .math-categories {gap:2px}
-.math-toolbar button {border:0;background:none;border-radius:6px;color:var(--text-soft);font-size:.81rem;padding-inline:9px}
-.math-toolbar button:hover {background:var(--control)}
-.math-toolbar button[aria-expanded=true] {background:var(--accent-on);color:var(--blue-hover)}
-.math-toolbar .math-color-trigger {color:var(--text)!important;font-weight:550}
-.math-toolbar .math-color-trigger[aria-expanded=true] {color:var(--blue-hover)!important}
-.math-toolbar .math-color-choice {border-left:3px solid var(--choice-color,var(--muted))}
-.math-panel-title,.math-status,.math-pane-heading,.note-placeholder {color:var(--muted)}
-.editor-page .math-edit-section .math-pane-heading {display:none}
-.editor-page .math-preview-section {border-top:1px solid var(--line);background:var(--surface-soft)}
-.editor-page .math-preview-section .math-pane-heading {padding:10px 14px 0;margin:0;font-size:.8rem;font-weight:500}
-.math-source-host,.math-preview-host {border:0;border-radius:0;background:transparent;color:var(--text);overscroll-behavior:contain}
-.math-source-host:focus-within {box-shadow:none}
-.editor-page .math-toolbar:has(+ .math-work-area .math-source-host:focus-within) {border-bottom-color:var(--blue)}
-.editor-page .math-source-host .cm-editor .cm-content {padding:10px 0}
-.editor-page .math-status {font-size:.75rem;font-variant-numeric:tabular-nums;text-align:right}
-.note-editor-form .note-settings {margin:0;border:0;background:none;min-width:0}
-.note-editor-form .note-settings summary {padding:.5rem 0;color:var(--text-soft);font-size:.88rem;font-weight:500}
-.note-editor-form .note-settings[open] summary,.note-editor-form .note-settings summary:hover {color:var(--blue-hover)}
-.note-editor-form .settings-body {padding:.1rem 1rem 1rem;border-radius:var(--radius)}
-.note-editor-form .editor-footer {padding-top:.5rem;border-top:1px solid var(--line-soft);gap:1.35rem}
-.editor-footer .form-status {color:var(--muted);font-size:.8rem}
-.editor-footer .editor-actions {flex:none;align-items:center}
-.editor-footer .editor-actions button {font-size:.89rem;min-height:40px;padding-inline:1rem;border-radius:999px}
-.editor-footer .secondary-link {color:var(--text-soft);font-weight:500}
-.editor-footer .auth-submit {background:var(--text);color:var(--bg);box-shadow:none;white-space:nowrap}
-.editor-footer .auth-submit:hover {background:var(--text-soft)}
 .math-error {color:var(--danger)}
 .math-source-host .cm-editor {color:var(--text)}
 .math-source-host .cm-editor .cm-content {caret-color:var(--text)}
@@ -298,25 +251,6 @@ a.tag-chip:hover,button.tag-chip:hover {background:none;text-decoration:underlin
 [data-theme=light] .math-source-host .cm-keyword {color:var(--ink-blue)}
 [data-theme=light] .math-source-host .cm-bracket {color:var(--ink-orange)}
 [data-theme=light] .math-source-host .cm-operator {color:var(--ink-purple)}
-@media(min-width:900px) and (min-height:600px){
-  .editor-main {height:calc(100dvh - var(--bar-height));padding-block:clamp(4px,1.1vh,16px) clamp(10px,1.8vh,22px);gap:0;grid-template-columns:minmax(0,1fr)}
-  .note-editor-form {grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:.35rem}
-}
-@media(max-width:899px),(max-height:599px) {
-  .editor-main {width:min(calc(100% - 2.5rem),var(--reading-width))}
-  .editor-page .note-editor-form #note-workbench-root {height:auto}
-  .editor-page .math-workbench {height:auto;grid-template-rows:auto auto auto}
-  .editor-page .math-work-area {grid-template-rows:clamp(188px,28svh,340px) clamp(215px,33svh,400px)}
-  .editor-page .math-toolbar {align-items:center}
-  .editor-page .math-categories {scroll-padding-inline:6px}
-  .editor-page .math-toolbar .math-color-trigger {padding-inline:8px;border-left:1px solid var(--line);border-radius:0}
-  .editor-page .math-color-trigger {max-width:none;white-space:nowrap!important}
-  .editor-page .editor-footer {display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;margin-top:.5rem}
-  .editor-page .editor-actions {flex-direction:row;justify-content:flex-end;gap:.4rem}
-  .editor-page .editor-actions button {width:auto;min-height:44px;padding-inline:.85rem}
-  .editor-page .settings-body {background:var(--surface-soft);box-shadow:none}
-  .editor-page .form-status {overflow-wrap:anywhere}
-}
 @media(min-width:841px) {
   body:not(.editor-page) .topbar {position:sticky;top:0;z-index:35}
   html {scroll-padding-top:var(--bar-height)}
@@ -367,7 +301,6 @@ a.tag-chip:hover,button.tag-chip:hover {background:none;text-decoration:underlin
   .dr-home .home-actions {justify-content:flex-start}
   .dr-main .dr-filters {gap:.35rem 1rem}
   .dr-main .dr-options button {padding:.7rem}
-  .editor-main {padding-top:.5rem}
   .topbar nav a:focus-visible {outline-offset:-2px}
   .auth-layout {padding-block:5rem 2rem}
   .auth-layout:not(.sign-in) h1 {font-size:1.6rem}
@@ -377,21 +310,173 @@ a.tag-chip:hover,button.tag-chip:hover {background:none;text-decoration:underlin
   .topbar .account-menu span {max-width:30vw}
   .topbar nav a {font-size:10px}
 }
-@media(max-width:840px){
-  .editor-page .topbar nav {
-    position:static;width:100%;order:3;border:0;border-bottom:1px solid var(--line-soft);
-    border-radius:0;padding:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none
-  }
-  .editor-page .topbar nav a {font-size:clamp(11px,3.55vw,14px);height:42px;flex-direction:row;border-radius:0}
-  .editor-page .topbar nav a[aria-current=page] {background:none;color:var(--text)}
-  .editor-page .topbar nav a[aria-current=page]::after {display:block;inset:auto 12% -1px}
-  .editor-page .topbar nav .ui-icon {display:none}
-  .editor-page .topbar {flex-wrap:wrap;height:auto;padding-top:.25rem;gap:0}
-  .editor-page {--dock:0px}
-}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   .topbar,.topbar nav,.math-tool-panel,.note-editor-form .settings-body,.appearance-panel {
     background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none
   }
   .horizon {display:none}
+}
+
+/* Note authoring: one centered sheet between the ribbon and action bar. */
+body.editor-page {
+  --paper-width:880px;--writer-inset:clamp(22px,3vw,42px);--writer-max:1110px;
+  --paper:var(--surface);--desk:var(--bg);--bar-height:50px;--dock:0px;
+  background:var(--desk);padding-bottom:0;min-height:0;
+}
+[data-theme=light] .editor-page {--desk:#f6f7f9;--note-editor-placeholder:#9098a6}
+.editor-page #site-view {display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.editor-page .topbar {
+  height:var(--bar-height);min-height:0;flex-wrap:nowrap;justify-content:space-between;background:var(--paper);
+  padding:0 max(20px,calc((100% - var(--writer-max))/2));border-bottom:1px solid var(--line-soft)
+}
+.editor-page .topbar .page-heading {
+  margin:0;position:static;order:0;display:flex;flex-direction:row;align-items:center;
+  border:0;border-radius:0;height:100%;width:auto;padding:0;background:none;box-shadow:none;gap:14px;backdrop-filter:none;
+}
+.editor-page .page-heading .secondary-link[aria-current] {
+  display:inline-flex;align-items:center;flex-direction:row;min-width:max-content;min-height:34px;height:100%;
+  padding:0;gap:5px;color:var(--muted);background:none;font-size:14px;font-weight:400
+}
+.editor-page .page-heading .secondary-link:hover {color:var(--blue)}
+.editor-page .page-heading a[aria-current]::after {display:none}
+.editor-page .topbar .page-heading .ui-icon {display:block;transform:rotate(180deg);width:17px}
+.editor-page #editor-title {display:flex;align-items:center;gap:14px;margin:0;font-size:15px;letter-spacing:0;white-space:nowrap;font-weight:600}
+.editor-page #editor-title::before {content:"";width:1px;height:15px;background:var(--line)}
+.editor-page .topbar .account-menu {flex-wrap:nowrap;margin:0;align-items:center}
+.editor-page .editor-main {
+  width:100%;max-width:none;min-width:0;min-height:0;height:100%;display:block;margin:0;padding:0;overflow:visible
+}
+.editor-page .note-editor-form {
+  padding:0;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr);gap:0;min-height:0
+}
+.writer-ribbon {background:var(--paper);border-bottom:1px solid var(--line-soft);position:relative;z-index:12}
+.editor-page .math-toolbar {margin:auto;max-width:var(--writer-max);min-height:0;display:block;position:relative}
+.writer-tools {display:flex;align-items:center;justify-content:space-between;gap:3px;overflow-x:auto;scrollbar-width:thin;padding:8px 6px}
+.tool-divider {background:var(--line-soft);width:1px;height:32px;flex:none;margin:0 6px}
+.editor-page .math-toolbar button {
+  color:var(--text-soft);background:none;border:0;border-radius:5px;padding:0 10px;white-space:nowrap!important
+}
+.editor-page .math-toolbar button:hover:enabled {background:var(--control);color:var(--blue)}
+.editor-page .math-toolbar button:is([aria-expanded=true],[aria-pressed=true]) {color:var(--blue);background:var(--wash)}
+.editor-page .math-toolbar .writer-tool {
+  min-width:48px;max-width:none;display:grid;align-content:center;justify-items:center;
+  gap:5px;height:54px;line-height:1.2;font-size:12px;padding:0 7px;flex:none
+}
+.writer-tool .ui-icon {width:23px;height:23px;stroke-width:1.7}
+.writer-tool[data-tool=bold] .ui-icon {stroke-width:2.6}
+.writer-tool[data-tool=color] .ui-icon {border-bottom:2px solid var(--blue)}
+.writer-tool:is([data-tool=formula],[data-tool=face],[data-tool=color]) span::after {
+  content:'';display:inline-block;margin-left:5px;vertical-align:middle;border:4px solid transparent;border-bottom:0;border-top-color:currentColor
+}
+.editor-page .math-toolbar .writer-tool:disabled {opacity:.4;cursor:default}
+.writer-tool.math-color-trigger {color:var(--text-soft)!important}
+.writer-tool.math-color-trigger[aria-expanded=true] {color:var(--blue)!important}
+.editor-page .math-categories,.editor-page .math-tool-panel,.emoji-picker {
+  position:absolute;top:100%;left:8px;right:8px;max-width:calc(100% - 16px);
+  border:1px solid var(--line-soft);padding:8px;gap:4px;z-index:20;border-radius:8px;
+  background:var(--paper);box-shadow:0 6px 24px var(--shadow);max-height:40dvh;overflow:auto
+}
+.editor-page .math-categories[hidden],.emoji-picker[hidden] {display:none}
+.editor-page .math-categories {flex-wrap:nowrap;justify-content:safe center;border-radius:8px 8px 0 0;height:58px;overflow-y:hidden}
+.editor-page .math-categories:not([hidden]) + .math-tool-panel {top:calc(100% + 57px);border-radius:0 0 8px 8px}
+.editor-page .math-categories:not([hidden]) ~ .math-tool-panel .math-panel-title {display:none}
+.editor-page .math-tool-panel {justify-content:center;font-size:14px}
+.editor-page .math-toolbar .math-color-choice {border-left:4px solid var(--choice-color,var(--muted))}
+.editor-page .math-toolbar .math-color-choice,.editor-page .math-toolbar .math-symbol {font-size:14px}
+.editor-page .math-panel-title,.editor-page .math-pane-heading,.editor-page .note-placeholder {color:var(--muted)}
+.emoji-picker {display:grid;grid-template-columns:repeat(5,1fr);width:248px;left:auto;right:10%}
+.editor-page .emoji-picker button {font-size:20px;padding:0}
+.editor-page .editor-panel {
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  justify-self:center;min-height:0;min-width:0;width:min(calc(100% - 36px),var(--paper-width));
+  margin-top:12px;padding:0 var(--writer-inset);background:var(--paper)
+}
+.editor-page .note-editor-form #note-title {
+  display:block;min-width:0;min-height:0;width:100%;height:auto;line-height:1.4;
+  background:none;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;
+  padding:clamp(15px,2.7vh,30px) 0 18px;font-size:clamp(24px,2.6vw,36px);font-weight:700;letter-spacing:0;box-shadow:none
+}
+.editor-page #note-title::placeholder {color:var(--note-editor-placeholder);opacity:1}
+.editor-page .note-editor-form #note-workbench-root {height:100%;min-height:0;position:relative}
+.editor-page .math-workbench,.editor-page .math-work-area {
+  height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0
+}
+.editor-page .math-work-area {grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
+.editor-page .note-editor-form:not([data-layout=split]) .math-work-area {grid-template-rows:minmax(0,1fr)}
+[data-layout=write] .math-preview-section,[data-layout=read] :is(.math-edit-section,.math-pane-heading),
+.editor-page .math-edit-section .math-pane-heading,.editor-page .math-status:not(.writer-hint) {display:none}
+[data-layout=read] .writer-ribbon {visibility:hidden;height:0;overflow:hidden;border:0}
+.editor-page .math-status.writer-hint {
+  position:absolute;bottom:12px;left:0;font-size:13px;padding:6px 12px;background:var(--surface-strong);color:var(--text);border-radius:5px
+}
+.editor-page .math-source-host,.editor-page .math-preview-host {
+  border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);overscroll-behavior:contain;scrollbar-width:thin
+}
+.editor-page .math-source-host .cm-editor {font-size:18px}
+.editor-page .math-source-host .cm-editor .cm-content {padding:clamp(20px,3.5vh,34px) 0;line-height:1.8}
+.editor-page .math-source-host .cm-editor .cm-line {padding:0}
+.editor-page [data-layout=split] .math-preview-section {border-top:1px solid var(--line-soft)}
+.editor-page .math-preview-section .math-pane-heading {padding:12px 0 0;margin:0;font-size:12px;font-weight:500}
+.editor-page .math-preview-host {padding:16px 0 24px}
+.editor-page [data-layout=read] .math-preview-host>.note-line {text-align:left}
+.editor-page [data-layout=read] .math-preview-host>.note-line:has(>.math-node:only-child) {text-align:center}
+.note-fmt-bold {font-weight:700}
+.note-fmt-italic {font-style:italic}
+.note-fmt-underline {text-decoration:underline}
+.note-fmt-strike {text-decoration:line-through}
+.note-fmt-strike.note-fmt-underline {text-decoration:line-through underline}
+.note-fmt-heading {font-size:1.38em;font-weight:700}
+.note-fmt-quote {color:var(--muted);padding-inline-start:.65em;border-inline-start:3px solid var(--line)}
+.editor-page .cm-content .cm-line :is(.note-fmt-heading,.note-fmt-bold) {font-weight:700}
+.editor-page .cm-content .cm-line .note-fmt-italic {font-style:italic}
+.editor-page .editor-footer {
+  background:var(--paper);display:flex;align-items:center;flex-direction:row;gap:22px;
+  min-height:56px;border-top:1px solid var(--line-soft);position:relative;z-index:10;
+  padding:8px max(22px,calc((100% - var(--paper-width))/2)) calc(8px + env(safe-area-inset-bottom,0px));
+  color:var(--muted);font-size:14px
+}
+.note-editor-form .note-settings {position:relative;margin:0;border:0;background:none;width:auto;min-width:0;flex:none}
+.note-editor-form .note-settings summary {list-style:none;white-space:nowrap;padding:.55rem 0;color:var(--muted);font-size:14px}
+.note-settings summary::after {content:'';display:inline-block;vertical-align:4px;width:6px;height:6px;margin-left:10px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.note-settings[open] summary::after {transform:rotate(225deg);vertical-align:0}
+.note-editor-form .note-settings[open] summary,.note-editor-form .note-settings summary:hover {color:var(--blue)}
+.editor-page .note-editor-form .settings-body {
+  position:absolute;left:0;bottom:calc(100% + 12px);width:min(390px,100vw - 36px);
+  padding:0 18px 18px;background:var(--paper);border-radius:8px;max-height:65dvh;overflow:auto;box-shadow:0 5px 24px var(--shadow)
+}
+.editor-page .editor-footer .form-status {font-size:13px;color:var(--muted);flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+.word-count {white-space:nowrap;font-variant-numeric:tabular-nums}
+.editor-page .editor-actions {display:flex;align-items:center;flex-direction:row;gap:12px;flex:none}
+.editor-page .editor-actions button {
+  width:auto;min-width:72px;min-height:36px;border-radius:4px;font-size:14px;line-height:1.2;font-weight:500;padding:0 16px;margin:0
+}
+.editor-page .editor-actions .secondary-link {background:var(--control);color:var(--text-soft)}
+.editor-page .editor-actions .secondary-link:hover {background:var(--accent-on);color:var(--blue)}
+.editor-page .editor-actions .auth-submit {background:var(--blue-strong);color:#fff;border:0;box-shadow:none}
+.editor-page .editor-actions .auth-submit:hover {background:#095cbe}
+.editor-page .content-form input[type=date] {color-scheme:inherit}
+@media(max-width:840px) {
+  body.editor-page {--bar-height:46px;--writer-inset:20px}
+  .editor-page .topbar {padding-inline:14px}
+  .editor-page .topbar .account-menu span,.editor-page .topbar .account-menu .ui-avatar {display:none}
+  .editor-page .editor-panel {width:100%;margin:0}
+  .editor-page .math-toolbar .writer-tool {height:48px;min-width:46px;gap:4px}
+  .writer-tools {padding:5px 8px}
+  .editor-page .math-categories:not([hidden]) {justify-content:flex-start}
+  .writer-tools [data-tool=formula] {order:-1}
+  .writer-tools [data-tool=color] {order:-1}
+  .writer-tools [data-tool=undo],.writer-tools [data-tool=redo] {order:-2}
+  .editor-page .editor-footer {padding-inline:15px;gap:12px}
+  .editor-page .editor-actions {gap:7px}
+  .editor-page .editor-actions button {min-width:54px;padding:0 11px}
+  .editor-page .math-source-host .cm-editor {font-size:16px}
+  .editor-page .note-editor-form #note-title {font-size:clamp(19px,5.7vw,28px);padding:17px 0 14px}
+}
+@media(max-width:620px) {
+  .editor-page .editor-footer {display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px}
+  .editor-page .editor-footer .form-status {grid-row:1;grid-column:1/-1;text-align:left;font-size:12px;line-height:1.3;min-height:16px;white-space:normal}
+  .editor-page .note-settings summary,.editor-page .word-count {font-size:12px}
+  .editor-page .page-heading #editor-title,.editor-page .topbar .page-heading .secondary-link {font-size:13px}
+  .editor-page .appearance-panel {right:-44px}
 }

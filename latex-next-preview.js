@@ -51,9 +51,9 @@ async function typeset(record) {
   }
 }
 
-function textChildren(token, marks) {
+function textChildren(token, marks, formats) {
   const cuts = new Set([token.from, token.to]);
-  for (const mark of marks) {
+  for (const mark of [...marks,...formats]) {
     if (mark.from > token.from && mark.from < token.to) cuts.add(mark.from);
     if (mark.to > token.from && mark.to < token.to) cuts.add(mark.to);
   }
@@ -64,6 +64,9 @@ function textChildren(token, marks) {
     const color = marks.find(mark => mark.from <= from && mark.to >= to)?.color || 'default';
     const span = create('span','note-text');
     span.textContent = token.text.slice(from-token.from,to-token.from);
+    for (const range of formats) {
+      if (range.from<=from && range.to>=to) span.classList.add('note-fmt-'+range.style);
+    }
     if (colorValue(color)) span.style.color = colorValue(color);
     parts.push(span);
   }
@@ -125,7 +128,7 @@ export function createMathPreview(host, {onMathClick=()=>{}}={}) {
     }
     for (const token of parseLatexSource(source)) {
       if (token.type === 'lineBreak') {flush(true); continue;}
-      if (token.type === 'text') {children.push(...textChildren(token, marks)); continue;}
+      if (token.type === 'text') {children.push(...textChildren(token, marks, note.formats||[])); continue;}
       if (token.displayMode) {flush(false);lines.push({kind:'math',element:formula(token)});continue;}
       children.push(formula(token));
     }

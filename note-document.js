@@ -3,6 +3,13 @@ import {tokenizeLatex} from './latex-tokens.js?v=afbe82081862';
 import {parseLatexSource} from './latex-next-model.js?v=8a1119dda4ca';
 export const TEXT_COLORS=['default','red','orange','yellow','green','cyan','blue','purple','pink','gray'];
 const validMarks=(marks,length)=>marks.filter(mark=>Number.isInteger(mark.from)&&Number.isInteger(mark.to)&&mark.from>=0&&mark.to<=length&&mark.from<mark.to&&TEXT_COLORS.includes(mark.color)&&mark.color!=='default');
+const styles = new Set(['bold','italic','underline','strike','heading','quote']);
+function safeFormats(ranges,length) {
+  const formats=Array.isArray(ranges)?ranges.filter(r=>r && styles.has(r.style) &&
+    Number.isInteger(r.from) && Number.isInteger(r.to) && r.from>=0 && r.from<r.to && r.to<=length)
+    .map(({from,to,style})=>({from,to,style})):[];
+  return formats.length ? {formats} : {};
+}
 export function readDocument(body='') {
   if(typeof body!=='string') return {source:'',marks:[],mathColors:[]};
   try {
@@ -15,11 +22,11 @@ export function readDocument(body='') {
       const saved=savedNodes.find(item=>item?.latex===node.latex&&item.from<=node.from&&item.to>=node.to&&['math','inlineMath','blockMath'].includes(item.type));
       return saved&&TEXT_COLORS.includes(saved.color)&&saved.color!=='default'?[{from:node.from,to:node.to,color:saved.color}]:[];
     });
-    return {source:value.source,marks:validMarks(value.marks,value.source.length),mathColors:value.version>=2?nodeColors:validMarks(Array.isArray(value.mathColors)?value.mathColors:[],value.source.length)};
+    return {source:value.source,...safeFormats(value.formats,value.source.length),marks:validMarks(value.marks,value.source.length),mathColors:value.version>=2?nodeColors:validMarks(Array.isArray(value.mathColors)?value.mathColors:[],value.source.length)};
   } catch {return {source:body,marks:[],mathColors:[]};}
 }
 export function writeDocument(document) {
-  return JSON.stringify({kind:'study-note',version:4,source:document.source,marks:validMarks(document.marks||[],document.source.length),content:documentTokens(document)});
+  return JSON.stringify({kind:'study-note',version:4,source:document.source,...safeFormats(document.formats,document.source.length),marks:validMarks(document.marks||[],document.source.length),content:documentTokens(document)});
 }
 export function documentTokens(document) {
   const colorFor=node=>document.mathColors?.find(mark=>mark.from===node.from&&mark.to===node.to)?.color||null;
